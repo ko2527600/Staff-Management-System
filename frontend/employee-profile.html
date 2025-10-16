@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Management System - Employee Profile</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-layout">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fas fa-building"></i>
+        <span>Staff Management</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="employees.html" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Employees</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="departments.html" class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="scheduling.html" class="nav-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Scheduling</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="hr-dashboard.html" class="nav-link">
+            <i class="fas fa-user-tie"></i>
+            <span>HR Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="documents.html" class="nav-link">
+            <i class="fas fa-file-alt"></i>
+            <span>Documents</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="add-employee.html" class="nav-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Add Employee</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="reports.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+  <div class="container">
+    <!-- Back Button -->
+    <div style="margin-bottom: 1rem;">
+      <a href="employees.html" class="btn btn-secondary">← Back to Employees</a>
+    </div>
+
+    <!-- Employee Profile Card -->
+    <div class="card">
+      <div id="employeeProfile">
+        <div class="loading">Loading employee profile...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    let currentEmployeeId = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get employee ID from URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      currentEmployeeId = urlParams.get('id');
+      
+      if (currentEmployeeId) {
+        loadEmployeeProfile(currentEmployeeId);
+        // Load availability and documents after a short delay to ensure profile loads first
+        setTimeout(() => {
+          loadEmployeeAvailability();
+          loadEmployeeDocuments();
+        }, 500);
+      } else {
+        document.getElementById('employeeProfile').innerHTML = `
+          <div class="text-center">
+            <h2>Employee Not Found</h2>
+            <p>No employee ID provided.</p>
+            <a href="employees.html" class="btn btn-primary">Back to Employees</a>
+          </div>
+        `;
+      }
+    });
+
+    async function loadEmployeeProfile(id) {
+      try {
+        const employee = await apiRequest(`/employees/${id}`);
+        displayEmployeeProfile(employee);
+      } catch (error) {
+        document.getElementById('employeeProfile').innerHTML = `
+          <div class="text-center">
+            <h2>Employee Not Found</h2>
+            <p>Could not load employee profile.</p>
+            <a href="employees.html" class="btn btn-primary">Back to Employees</a>
+          </div>
+        `;
+      }
+    }
+
+    function displayEmployeeProfile(employee) {
+      const profileHTML = `
+        <div class="profile-header">
+          <div class="profile-photo-section">
+            <div class="profile-photo">
+              ${employee.profile_photo ? 
+                `<img src="${employee.profile_photo}" alt="${employee.first_name} ${employee.last_name}">` :
+                `<div class="default-avatar">${employee.first_name.charAt(0)}${employee.last_name.charAt(0)}</div>`
+              }
+            </div>
+            <div class="photo-actions">
+              <button onclick="changePhoto()" class="btn btn-secondary btn-sm">
+                ${employee.profile_photo ? '📷 Change Photo' : '📷 Add Photo'}
+              </button>
+              ${employee.profile_photo ? 
+                `<button onclick="deletePhoto()" class="btn btn-danger btn-sm">🗑️ Remove Photo</button>` : 
+                ''
+              }
+            </div>
+          </div>
+          
+          <div class="profile-info">
+            <h1>${employee.first_name} ${employee.last_name}</h1>
+            <p class="position">${employee.position || 'No position assigned'}</p>
+            <p class="department">${employee.department_name || 'No department'}</p>
+            <div class="profile-actions">
+              <button onclick="editEmployee()" class="btn btn-primary">✏️ Edit Profile</button>
+              <button onclick="deleteEmployee()" class="btn btn-danger">🗑️ Delete Employee</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-sections">
+          <!-- Personal Information -->
+          <div class="profile-section">
+            <h3>👤 Personal Information</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Employee ID:</label>
+                <span>${employee.employee_id || 'Not assigned'}</span>
+              </div>
+              <div class="info-item">
+                <label>Email:</label>
+                <span>${employee.email || 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <label>Phone:</label>
+                <span>${employee.phone || 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <label>Mobile:</label>
+                <span>${employee.mobile_phone || 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <label>Birth Date:</label>
+                <span>${employee.birth_date ? formatDate(employee.birth_date) : 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <label>Hire Date:</label>
+                <span>${employee.hire_date ? formatDate(employee.hire_date) : 'Not provided'}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address Information -->
+          <div class="profile-section">
+            <h3>🏠 Address Information</h3>
+            <div class="info-grid">
+              <div class="info-item full-width">
+                <label>Address:</label>
+                <span>${employee.address || 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <label>City:</label>
+                <span>${employee.city || 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <label>State:</label>
+                <span>${employee.state || 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <label>ZIP Code:</label>
+                <span>${employee.zip_code || 'Not provided'}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emergency Contact -->
+          <div class="profile-section">
+            <h3>🚨 Emergency Contact</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Name:</label>
+                <span>${employee.emergency_contact_name || 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <label>Phone:</label>
+                <span>${employee.emergency_contact_phone || 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <label>Relationship:</label>
+                <span>${employee.emergency_contact_relationship || 'Not provided'}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills & Certifications -->
+          <div class="profile-section">
+            <h3>🎯 Skills & Certifications</h3>
+            <div class="skills-section">
+              <div class="skills-item">
+                <label>Skills:</label>
+                <div class="skills-tags">
+                  ${employee.skills ? 
+                    employee.skills.split(',').map(skill => 
+                      `<span class="skill-tag">${skill.trim()}</span>`
+                    ).join('') : 
+                    '<span class="no-data">No skills listed</span>'
+                  }
+                </div>
+              </div>
+              <div class="skills-item">
+                <label>Certifications:</label>
+                <div class="certifications-list">
+                  ${employee.certifications ? 
+                    employee.certifications.split(',').map(cert => 
+                      `<span class="certification-tag">${cert.trim()}</span>`
+                    ).join('') : 
+                    '<span class="no-data">No certifications listed</span>'
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Availability & Scheduling -->
+          <div class="profile-section">
+            <h3>📅 Availability & Scheduling</h3>
+            <div class="availability-section">
+              <div class="availability-header">
+                <p>Set your weekly availability to help with scheduling</p>
+                <button onclick="toggleAvailabilityEdit()" class="btn btn-primary btn-sm" id="editAvailabilityBtn">
+                  ✏️ Edit Availability
+                </button>
+              </div>
+              
+              <div id="availabilityDisplay">
+                <div class="loading">Loading availability...</div>
+              </div>
+              
+              <div id="availabilityEdit" class="availability-edit hidden">
+                <div class="availability-form">
+                  <div class="days-grid">
+                    <div class="day-availability" data-day="0">
+                      <h4>Sunday</h4>
+                      <div class="availability-controls">
+                        <label>
+                          <input type="checkbox" class="day-available" data-day="0"> Available
+                        </label>
+                        <div class="time-inputs">
+                          <input type="time" class="start-time" data-day="0" value="09:00">
+                          <span>to</span>
+                          <input type="time" class="end-time" data-day="0" value="17:00">
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="day-availability" data-day="1">
+                      <h4>Monday</h4>
+                      <div class="availability-controls">
+                        <label>
+                          <input type="checkbox" class="day-available" data-day="1" checked> Available
+                        </label>
+                        <div class="time-inputs">
+                          <input type="time" class="start-time" data-day="1" value="09:00">
+                          <span>to</span>
+                          <input type="time" class="end-time" data-day="1" value="17:00">
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="day-availability" data-day="2">
+                      <h4>Tuesday</h4>
+                      <div class="availability-controls">
+                        <label>
+                          <input type="checkbox" class="day-available" data-day="2" checked> Available
+                        </label>
+                        <div class="time-inputs">
+                          <input type="time" class="start-time" data-day="2" value="09:00">
+                          <span>to</span>
+                          <input type="time" class="end-time" data-day="2" value="17:00">
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="day-availability" data-day="3">
+                      <h4>Wednesday</h4>
+                      <div class="availability-controls">
+                        <label>
+                          <input type="checkbox" class="day-available" data-day="3" checked> Available
+                        </label>
+                        <div class="time-inputs">
+                          <input type="time" class="start-time" data-day="3" value="09:00">
+                          <span>to</span>
+                          <input type="time" class="end-time" data-day="3" value="17:00">
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="day-availability" data-day="4">
+                      <h4>Thursday</h4>
+                      <div class="availability-controls">
+                        <label>
+                          <input type="checkbox" class="day-available" data-day="4" checked> Available
+                        </label>
+                        <div class="time-inputs">
+                          <input type="time" class="start-time" data-day="4" value="09:00">
+                          <span>to</span>
+                          <input type="time" class="end-time" data-day="4" value="17:00">
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="day-availability" data-day="5">
+                      <h4>Friday</h4>
+                      <div class="availability-controls">
+                        <label>
+                          <input type="checkbox" class="day-available" data-day="5" checked> Available
+                        </label>
+                        <div class="time-inputs">
+                          <input type="time" class="start-time" data-day="5" value="09:00">
+                          <span>to</span>
+                          <input type="time" class="end-time" data-day="5" value="17:00">
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="day-availability" data-day="6">
+                      <h4>Saturday</h4>
+                      <div class="availability-controls">
+                        <label>
+                          <input type="checkbox" class="day-available" data-day="6"> Available
+                        </label>
+                        <div class="time-inputs">
+                          <input type="time" class="start-time" data-day="6" value="09:00">
+                          <span>to</span>
+                          <input type="time" class="end-time" data-day="6" value="17:00">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="availability-actions">
+                    <button onclick="saveAvailability()" class="btn btn-primary">💾 Save Availability</button>
+                    <button onclick="cancelAvailabilityEdit()" class="btn btn-secondary">❌ Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bio & Notes -->
+          <div class="profile-section">
+            <h3>📝 Bio & Notes</h3>
+            <div class="bio-section">
+              <div class="bio-item">
+                <label>Bio:</label>
+                <p>${employee.bio || 'No bio provided'}</p>
+              </div>
+              <div class="bio-item">
+                <label>Notes:</label>
+                <p>${employee.notes || 'No notes'}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documents -->
+          <div class="profile-section">
+            <h3>📄 Documents</h3>
+            <div class="documents-section">
+              <div class="documents-header">
+                <p>Employee documents and files</p>
+                <button onclick="openDocumentManager()" class="btn btn-primary btn-sm">
+                  📁 Manage Documents
+                </button>
+              </div>
+              <div id="employeeDocuments" class="documents-list">
+                <!-- Documents will be loaded here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('employeeProfile').innerHTML = profileHTML;
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+    }
+
+    function editEmployee() {
+      window.location.href = `edit-employee.html?id=${currentEmployeeId}`;
+    }
+
+    async function deleteEmployee() {
+      if (!confirm('Are you sure you want to delete this employee? This action cannot be undone.')) {
+        return;
+      }
+
+      try {
+        await apiRequest(`/employees/${currentEmployeeId}`, {
+          method: 'DELETE'
+        });
+        
+        showNotification('Employee deleted successfully!');
+        setTimeout(() => {
+          window.location.href = 'employees.html';
+        }, 2000);
+      } catch (error) {
+        console.error('Failed to delete employee:', error);
+      }
+    }
+
+    function changePhoto() {
+      // Create file input element
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+      fileInput.style.display = 'none';
+      
+      fileInput.addEventListener('change', async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        // Validate file size (5MB limit)
+        if (file.size > 5 * 1024 * 1024) {
+          showNotification('File size must be less than 5MB', 'error');
+          return;
+        }
+        
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+          showNotification('Please select an image file', 'error');
+          return;
+        }
+        
+        await uploadPhoto(file);
+      });
+      
+      document.body.appendChild(fileInput);
+      fileInput.click();
+      document.body.removeChild(fileInput);
+    }
+
+    async function uploadPhoto(file) {
+      const formData = new FormData();
+      formData.append('photo', file);
+      
+      try {
+        showNotification('Uploading photo...', 'info');
+        
+        const response = await fetch(`http://localhost:5000/employees/${currentEmployeeId}/photo`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to upload photo');
+        }
+        
+        const result = await response.json();
+        showNotification('Photo uploaded successfully!', 'success');
+        
+        // Reload the profile to show the new photo
+        setTimeout(() => {
+          loadEmployeeProfile(currentEmployeeId);
+        }, 1000);
+        
+      } catch (error) {
+        console.error('Photo upload failed:', error);
+        showNotification(error.message || 'Failed to upload photo', 'error');
+      }
+    }
+
+    async function deletePhoto() {
+      if (!confirm('Are you sure you want to delete the profile photo?')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`http://localhost:5000/employees/${currentEmployeeId}/photo`, {
+          method: 'DELETE'
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to delete photo');
+        }
+        
+        showNotification('Photo deleted successfully!', 'success');
+        
+        // Reload the profile to show the default avatar
+        setTimeout(() => {
+          loadEmployeeProfile(currentEmployeeId);
+        }, 1000);
+        
+      } catch (error) {
+        console.error('Photo deletion failed:', error);
+        showNotification(error.message || 'Failed to delete photo', 'error');
+      }
+    }
+
+    // Availability Management Functions
+    async function loadEmployeeAvailability() {
+      try {
+        const availability = await apiRequest(`/api/employees/${currentEmployeeId}/availability`);
+        displayAvailability(availability);
+      } catch (error) {
+        console.error('Failed to load availability:', error);
+        document.getElementById('availabilityDisplay').innerHTML = `
+          <div class="availability-grid">
+            <p>No availability set. Click "Edit Availability" to set your schedule preferences.</p>
+          </div>
+        `;
+      }
+    }
+
+    function displayAvailability(availability) {
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      
+      if (!availability || availability.length === 0) {
+        document.getElementById('availabilityDisplay').innerHTML = `
+          <div class="availability-grid">
+            <p>No availability set. Click "Edit Availability" to set your schedule preferences.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Create availability display grid
+      let availabilityHTML = '<div class="availability-grid">';
+      
+      for (let day = 0; day < 7; day++) {
+        const dayAvailability = availability.find(a => a.day_of_week === day);
+        const dayName = days[day];
+        
+        if (dayAvailability && dayAvailability.is_available) {
+          availabilityHTML += `
+            <div class="day-display available">
+              <h4>${dayName}</h4>
+              <p>✅ Available</p>
+              <p>${formatTime(dayAvailability.start_time)} - ${formatTime(dayAvailability.end_time)}</p>
+            </div>
+          `;
+        } else {
+          availabilityHTML += `
+            <div class="day-display unavailable">
+              <h4>${dayName}</h4>
+              <p>❌ Not Available</p>
+            </div>
+          `;
+        }
+      }
+      
+      availabilityHTML += '</div>';
+      document.getElementById('availabilityDisplay').innerHTML = availabilityHTML;
+      
+      // Update the edit form with current data
+      updateAvailabilityForm(availability);
+    }
+
+    function updateAvailabilityForm(availability) {
+      // Reset all checkboxes and times
+      document.querySelectorAll('.day-available').forEach(checkbox => {
+        checkbox.checked = false;
+      });
+      
+      // Set current availability
+      availability.forEach(avail => {
+        const checkbox = document.querySelector(`input[data-day="${avail.day_of_week}"]`);
+        const startTime = document.querySelector(`.start-time[data-day="${avail.day_of_week}"]`);
+        const endTime = document.querySelector(`.end-time[data-day="${avail.day_of_week}"]`);
+        
+        if (checkbox) checkbox.checked = avail.is_available;
+        if (startTime) startTime.value = avail.start_time;
+        if (endTime) endTime.value = avail.end_time;
+      });
+    }
+
+    function toggleAvailabilityEdit() {
+      const editSection = document.getElementById('availabilityEdit');
+      const displaySection = document.getElementById('availabilityDisplay');
+      const editBtn = document.getElementById('editAvailabilityBtn');
+      
+      if (editSection.classList.contains('hidden')) {
+        editSection.classList.remove('hidden');
+        displaySection.classList.add('hidden');
+        editBtn.textContent = '❌ Cancel Edit';
+      } else {
+        editSection.classList.add('hidden');
+        displaySection.classList.remove('hidden');
+        editBtn.textContent = '✏️ Edit Availability';
+      }
+    }
+
+    function cancelAvailabilityEdit() {
+      toggleAvailabilityEdit();
+    }
+
+    async function saveAvailability() {
+      const days = document.querySelectorAll('.day-availability');
+      const availabilityData = [];
+      
+      days.forEach(dayElement => {
+        const day = parseInt(dayElement.dataset.day);
+        const checkbox = dayElement.querySelector('.day-available');
+        const startTime = dayElement.querySelector('.start-time');
+        const endTime = dayElement.querySelector('.end-time');
+        
+        // Validate that if available, times are provided
+        if (checkbox.checked && (!startTime.value || !endTime.value)) {
+          throw new Error(`Please provide start and end times for ${getDayName(day)}`);
+        }
+        
+        // Validate that start time is before end time
+        if (checkbox.checked && startTime.value >= endTime.value) {
+          throw new Error(`Start time must be before end time for ${getDayName(day)}`);
+        }
+        
+        availabilityData.push({
+          day_of_week: day,
+          start_time: startTime.value || '09:00',
+          end_time: endTime.value || '17:00',
+          is_available: checkbox.checked ? 1 : 0
+        });
+      });
+
+      try {
+        // Save each day's availability
+        for (const dayData of availabilityData) {
+          await apiRequest(`/api/employees/${currentEmployeeId}/availability`, {
+            method: 'POST',
+            body: JSON.stringify(dayData)
+          });
+        }
+        
+        showNotification('Availability saved successfully!');
+        toggleAvailabilityEdit();
+        loadEmployeeAvailability(); // Refresh display
+      } catch (error) {
+        console.error('Failed to save availability:', error);
+        const errorMessage = error.message || 'Failed to save availability. Please try again.';
+        showNotification(errorMessage, 'error');
+      }
+    }
+
+    function getDayName(dayNumber) {
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      return days[dayNumber] || 'Unknown';
+    }
+
+    function formatTime(timeString) {
+      if (!timeString) return '';
+      const [hours, minutes] = timeString.split(':');
+      const hour = parseInt(hours);
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const displayHour = hour % 12 || 12;
+      return `${displayHour}:${minutes} ${ampm}`;
+    }
+
+    // Document Management Functions
+    async function loadEmployeeDocuments() {
+      if (!currentEmployeeId) return;
+      
+      try {
+        const documents = await apiRequest(`/employees/${currentEmployeeId}/documents`);
+        displayEmployeeDocuments(documents);
+      } catch (error) {
+        console.error('Failed to load documents:', error);
+        document.getElementById('employeeDocuments').innerHTML = 
+          '<p class="error-message">Failed to load documents</p>';
+      }
+    }
+
+    function displayEmployeeDocuments(documents) {
+      const container = document.getElementById('employeeDocuments');
+      
+      if (documents.length === 0) {
+        container.innerHTML = '<p class="no-data">No documents uploaded</p>';
+        return;
+      }
+
+      const documentsHTML = documents.slice(0, 5).map(doc => {
+        const uploadDate = new Date(doc.created_at).toLocaleDateString();
+        const expirationDate = doc.expiration_date ? 
+          new Date(doc.expiration_date).toLocaleDateString() : 'No expiration';
+        
+        return `
+          <div class="document-item">
+            <div class="document-info">
+              <i class="${getFileIcon(doc.mime_type)}"></i>
+              <div class="document-details">
+                <h4>${doc.document_name}</h4>
+                <p class="document-meta">
+                  ${doc.document_type} • Uploaded ${uploadDate}
+                  ${doc.expiration_date ? ` • Expires ${expirationDate}` : ''}
+                  ${doc.is_confidential ? ' • <span class="confidential">Confidential</span>' : ''}
+                </p>
+              </div>
+            </div>
+            <div class="document-actions">
+              <button onclick="downloadDocument(${doc.id})" class="btn btn-sm btn-primary" title="Download">
+                <i class="fas fa-download"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (documents.length > 5) {
+        container.innerHTML = documentsHTML + 
+          `<p class="more-documents">
+            <a href="documents.html?employee=${currentEmployeeId}">
+              View all ${documents.length} documents →
+            </a>
+          </p>`;
+      } else {
+        container.innerHTML = documentsHTML;
+      }
+    }
+
+    function getFileIcon(mimeType) {
+      if (mimeType.includes('pdf')) return 'fas fa-file-pdf';
+      if (mimeType.includes('word')) return 'fas fa-file-word';
+      if (mimeType.includes('excel') || mimeType.includes('spreadsheet')) return 'fas fa-file-excel';
+      if (mimeType.includes('image')) return 'fas fa-file-image';
+      if (mimeType.includes('text')) return 'fas fa-file-alt';
+      return 'fas fa-file';
+    }
+
+    function openDocumentManager() {
+      window.location.href = `documents.html?employee=${currentEmployeeId}`;
+    }
+
+    async function downloadDocument(documentId) {
+      try {
+        window.open(`/documents/${documentId}/download`, '_blank');
+      } catch (error) {
+        console.error('Error downloading document:', error);
+        showNotification('Error downloading document', 'error');
+      }
+    }
+
+
+  </script>
+  </main>
+</body>
+</html>

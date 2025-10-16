@@ -1,0 +1,1061 @@
+const express = require("express");
+const sqlite3 = require("sqlite3").verbose();
+const cors = require("cors");
+
+const app = express();
+const PORT = 3000;
+
+// =======================
+// Middleware
+// =======================
+app.use(cors());            // allow frontend access
+app.use(express.json());    // parse JSON request bodies
+app.use(express.static('frontend')); // serve frontend files
+
+// =======================
+// Database setup
+// =======================
+let db = new sqlite3.Database("./staffdb.sqlite", (err) => {
+  if (err) {
+    console.error("❌ Database error:", err.message);
+  } else {
+    console.log("✅ Connected to Staff Management Database");
+  }
+});
+
+// Create tables for staff management system
+db.serialize(() => {
+  // Companies table (multi-tenant support)
+  db.run(`CREATE TABLE IF NOT EXISTS companies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT,
+    phone TEXT,
+    address TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
+  // Departments table
+  db.run(`CREATE TABLE IF NOT EXISTS departments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_id INTEGER,
+    name TEXT NOT NULL,
+    description TEXT,
+    FOREIGN KEY (company_id) REFERENCES companies (id)
+  )`);
+
+  // Employees table (enhanced with full profile support)
+  db.run(`CREATE TABLE IF NOT EXISTS employees (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_id INTEGER,
+    department_id INTEGER,
+    employee_id TEXT UNIQUE,
+    first_name TEXT NOT NULL,
+    last_name TEXT NOT NULL,
+    email TEXT,
+    phone TEXT,
+    mobile_phone TEXT,
+    address TEXT,
+    city TEXT,
+    state TEXT,
+    zip_code TEXT,
+    position TEXT,
+    hire_date DATE,
+    birth_date DATE,
+    salary DECIMAL(10,2),
+    status TEXT DEFAULT 'active',
+    profile_photo TEXT,
+    bio TEXT,
+    emergency_contact_name TEXT,
+    emergency_contact_phone TEXT,
+    emergency_contact_relationship TEXT,
+    skills TEXT,
+    certifications TEXT,
+    notes TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (company_id) REFERENCES companies (id),
+    FOREIGN KEY (department_id) REFERENCES departments (id)
+  )`);
+
+  // Insert default company for demo
+  db.run(`INSERT OR IGNORE INTO companies (id, name, email) VALUES (1, 'Demo Company', 'demo@company.com')`);
+  
+  // Insert default departments
+  db.run(`INSERT OR IGNORE INTO departments (id, company_id, name, description) VALUES 
+    (1, 1, 'Sales', 'Sales and customer relations'),
+    (2, 1, 'Management', 'Company management and administration'),
+    (3, 1, 'Operations', 'Daily operations and support')`);
+
+  // =======================
+  // Scheduling System Tables
+  // =======================
+  
+  // Demand data for forecasting
+  db.run(`CREATE TABLE IF NOT EXISTS demand_data (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    department_id INTEGER,
+    date DATE,
+    hour INTEGER, -- 0-23
+    sales_amount DECIMAL(10,2),
+    customer_count INTEGER,
+    day_of_week INTEGER, -- 1-7
+    is_holiday BOOLEAN DEFAULT FALSE,
+    weather_condition VARCHAR(50),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (department_id) REFERENCES departments(id)
+  )`);
+
+  // Employee availability preferences
+  db.run(`CREATE TABLE IF NOT EXISTS employee_availability (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    employee_id INTEGER,
+    day_of_week INTEGER, -- 1-7 (Monday-Sunday)
+    start_time TIME,
+    end_time TIME,
+    is_available BOOLEAN DEFAULT TRUE,
+    max_hours_per_week INTEGER DEFAULT 40,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (employee_id) REFERENCES employees(id)
+  )`);
+
+  // Generated schedules
+  db.run(`CREATE TABLE IF NOT EXISTS schedules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    department_id INTEGER,
+    week_start_date DATE,
+    status VARCHAR(20) DEFAULT 'draft', -- draft, published, archived
+    total_labor_cost DECIMAL(10,2),
+    predicted_demand_score DECIMAL(5,2),
+    created_by INTEGER, -- manager/admin who created
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    published_at DATETIME,
+    FOREIGN KEY (department_id) REFERENCES departments(id)
+  )`);
+
+  // Individual shift assignments
+  db.run(`CREATE TABLE IF NOT EXISTS shift_assignments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    schedule_id INTEGER,
+    employee_id INTEGER,
+    date DATE,
+    start_time TIME,
+    end_time TIME,
+    position VARCHAR(100), -- cashier, sales, manager, etc.
+    hourly_rate DECIMAL(8,2),
+    break_duration INTEGER DEFAULT 30, -- minutes
+    status VARCHAR(20) DEFAULT 'scheduled', -- scheduled, confirmed, completed, absent
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (schedule_id) REFERENCES schedules(id),
+    FOREIGN KEY (employee_id) REFERENCES employees(id)
+  )`);
+
+  // Performance tracking
+  db.run(`CREATE TABLE IF NOT EXISTS scheduling_metrics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    schedule_id INTEGER,
+    date DATE,
+    hour INTEGER,
+    actual_staff_count INTEGER,
+    planned_staff_count INTEGER,
+    actual_sales DECIMAL(10,2),
+    predicted_sales DECIMAL(10,2),
+    customer_satisfaction_score DECIMAL(3,2), -- 1-5 scale
+    labor_cost_actual DECIMAL(8,2),
+    labor_cost_planned DECIMAL(8,2),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (schedule_id) REFERENCES schedules(id)
+  )`);
+
+  // Add scheduling-related fields to existing tables
+  db.run(`ALTER TABLE employees ADD COLUMN hourly_rate DECIMAL(8,2) DEFAULT 15.00`);
+  db.run(`ALTER TABLE employees ADD COLUMN max_hours_per_week INTEGER DEFAULT 40`);
+  db.run(`ALTER TABLE employees ADD COLUMN scheduling_priority INTEGER DEFAULT 1`);
+  
+  db.run(`ALTER TABLE departments ADD COLUMN target_labor_percentage DECIMAL(5,2) DEFAULT 25.00`);
+  db.run(`ALTER TABLE departments ADD COLUMN peak_hours_start TIME DEFAULT '10:00'`);
+  db.run(`ALTER TABLE departments ADD COLUMN peak_hours_end TIME DEFAULT '18:00'`);
+  db.run(`ALTER TABLE departments ADD COLUMN head_employee_id INTEGER`);
+  db.run(`ALTER TABLE departments ADD COLUMN budget DECIMAL(10,2)`);
+  db.run(`ALTER TABLE departments ADD COLUMN goals TEXT`);
+  db.run(`ALTER TABLE departments ADD COLUMN status VARCHAR(20) DEFAULT 'active'`);
+  db.run(`ALTER TABLE departments ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP`);
+  db.run(`ALTER TABLE departments ADD COLUMN updated_at DATETIME DEFAULT CURRENT_TIMESTAMP`);
+});
+
+// =======================
+// Routes (CRUD for Employees)
+// =======================
+
+// Backward compatibility route for old /users endpoint
+app.get("/users", (req, res) => {
+  // Redirect to new employees endpoint
+  const query = `
+    SELECT 
+      e.*,
+      d.name as department_name,
+      c.name as company_name,
+      CASE 
+        WHEN e.first_name IS NOT NULL AND e.last_name IS NOT NULL 
+        THEN e.first_name || ' ' || e.last_name 
+        ELSE 'Unknown Employee' 
+      END as name
+    FROM employees e
+    LEFT JOIN departments d ON e.department_id = d.id
+    LEFT JOIN companies c ON e.company_id = c.id
+    WHERE e.status = 'active'
+    ORDER BY e.created_at DESC
+  `;
+  
+  db.all(query, [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+// Backward compatibility for old POST /users
+app.post("/users", (req, res) => {
+  const { name } = req.body;
+  if (!name) return res.status(400).json({ error: "Name is required" });
+  
+  // Split name into first and last name
+  const nameParts = name.trim().split(' ');
+  const first_name = nameParts[0];
+  const last_name = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+  
+  const company_id = 1;
+  
+  db.run(`INSERT INTO employees (company_id, first_name, last_name) VALUES (?, ?, ?)`, 
+    [company_id, first_name, last_name], 
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        id: this.lastID, 
+        name: name,
+        message: "Employee added successfully" 
+      });
+    }
+  );
+});
+
+// Backward compatibility for old DELETE /users/:id
+app.delete("/users/:id", (req, res) => {
+  db.run("UPDATE employees SET status = 'inactive' WHERE id = ?", [req.params.id], function (err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ 
+      deletedID: req.params.id,
+      message: "Employee deactivated successfully" 
+    });
+  });
+});
+
+// Create (Add employee with full profile)
+app.post("/employees", (req, res) => {
+  const { 
+    employee_id, 
+    first_name, 
+    last_name, 
+    email, 
+    phone,
+    mobile_phone,
+    address,
+    city,
+    state,
+    zip_code,
+    position, 
+    department_id, 
+    hire_date,
+    birth_date,
+    salary,
+    bio,
+    emergency_contact_name,
+    emergency_contact_phone,
+    emergency_contact_relationship,
+    skills,
+    certifications,
+    notes
+  } = req.body;
+  
+  if (!first_name || !last_name) {
+    return res.status(400).json({ error: "First name and last name are required" });
+  }
+
+  const company_id = 1; // Default to demo company for now
+
+  db.run(`INSERT INTO employees 
+    (company_id, department_id, employee_id, first_name, last_name, email, phone, mobile_phone,
+     address, city, state, zip_code, position, hire_date, birth_date, salary, bio,
+     emergency_contact_name, emergency_contact_phone, emergency_contact_relationship,
+     skills, certifications, notes) 
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, 
+    [company_id, department_id, employee_id, first_name, last_name, email, phone, mobile_phone,
+     address, city, state, zip_code, position, hire_date, birth_date, salary, bio,
+     emergency_contact_name, emergency_contact_phone, emergency_contact_relationship,
+     skills, certifications, notes], 
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        id: this.lastID, 
+        employee_id,
+        first_name, 
+        last_name, 
+        position,
+        message: "Employee added successfully" 
+      });
+    }
+  );
+});
+
+// Read (Get all employees with department info)
+app.get("/employees", (req, res) => {
+  const query = `
+    SELECT 
+      e.*,
+      d.name as department_name,
+      c.name as company_name
+    FROM employees e
+    LEFT JOIN departments d ON e.department_id = d.id
+    LEFT JOIN companies c ON e.company_id = c.id
+    WHERE e.status = 'active'
+    ORDER BY e.created_at DESC
+  `;
+  
+  db.all(query, [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+// Read (Get single employee)
+app.get("/employees/:id", (req, res) => {
+  const query = `
+    SELECT 
+      e.*,
+      d.name as department_name,
+      c.name as company_name
+    FROM employees e
+    LEFT JOIN departments d ON e.department_id = d.id
+    LEFT JOIN companies c ON e.company_id = c.id
+    WHERE e.id = ?
+  `;
+  
+  db.get(query, [req.params.id], (err, row) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!row) return res.status(404).json({ error: "Employee not found" });
+    res.json(row);
+  });
+});
+
+// Update (Edit employee with full profile)
+app.put("/employees/:id", (req, res) => {
+  const { 
+    employee_id, 
+    first_name, 
+    last_name, 
+    email, 
+    phone,
+    mobile_phone,
+    address,
+    city,
+    state,
+    zip_code,
+    position, 
+    department_id, 
+    hire_date,
+    birth_date,
+    salary,
+    status,
+    bio,
+    emergency_contact_name,
+    emergency_contact_phone,
+    emergency_contact_relationship,
+    skills,
+    certifications,
+    notes
+  } = req.body;
+  
+  if (!first_name || !last_name) {
+    return res.status(400).json({ error: "First name and last name are required" });
+  }
+
+  db.run(`UPDATE employees SET 
+    employee_id = ?, first_name = ?, last_name = ?, email = ?, phone = ?, mobile_phone = ?,
+    address = ?, city = ?, state = ?, zip_code = ?, position = ?, department_id = ?, 
+    hire_date = ?, birth_date = ?, salary = ?, status = ?, bio = ?,
+    emergency_contact_name = ?, emergency_contact_phone = ?, emergency_contact_relationship = ?,
+    skills = ?, certifications = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?`,
+    [employee_id, first_name, last_name, email, phone, mobile_phone,
+     address, city, state, zip_code, position, department_id, hire_date, birth_date, salary, status, bio,
+     emergency_contact_name, emergency_contact_phone, emergency_contact_relationship,
+     skills, certifications, notes, req.params.id],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        updatedID: req.params.id, 
+        message: "Employee updated successfully" 
+      });
+    }
+  );
+});
+
+// Delete (Remove employee - soft delete)
+app.delete("/employees/:id", (req, res) => {
+  db.run("UPDATE employees SET status = 'inactive' WHERE id = ?", [req.params.id], function (err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ 
+      deletedID: req.params.id,
+      message: "Employee deactivated successfully" 
+    });
+  });
+});
+
+// =======================
+// Department Routes
+// =======================
+
+// Get all departments with head employee info
+app.get("/departments", (req, res) => {
+  const query = `
+    SELECT 
+      d.*,
+      e.first_name || ' ' || e.last_name as head_name,
+      e.email as head_email,
+      (SELECT COUNT(*) FROM employees WHERE department_id = d.id AND status = 'active') as employee_count
+    FROM departments d
+    LEFT JOIN employees e ON d.head_employee_id = e.id
+    WHERE d.company_id = 1 AND d.status = 'active'
+    ORDER BY d.name
+  `;
+  
+  db.all(query, [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+// Get single department with detailed info
+app.get("/departments/:id", (req, res) => {
+  const query = `
+    SELECT 
+      d.*,
+      e.first_name || ' ' || e.last_name as head_name,
+      e.email as head_email,
+      e.id as head_id
+    FROM departments d
+    LEFT JOIN employees e ON d.head_employee_id = e.id
+    WHERE d.id = ? AND d.company_id = 1
+  `;
+  
+  db.get(query, [req.params.id], (err, row) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!row) return res.status(404).json({ error: "Department not found" });
+    res.json(row);
+  });
+});
+
+// Create new department
+app.post("/departments", (req, res) => {
+  const { name, description, head_employee_id, budget, goals } = req.body;
+  
+  if (!name) {
+    return res.status(400).json({ error: "Department name is required" });
+  }
+
+  const company_id = 1; // Default to demo company
+
+  db.run(`INSERT INTO departments 
+    (company_id, name, description, head_employee_id, budget, goals, created_at, updated_at) 
+    VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`, 
+    [company_id, name, description, head_employee_id, budget, goals], 
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        id: this.lastID, 
+        name,
+        message: "Department created successfully" 
+      });
+    }
+  );
+});
+
+// Update department
+app.put("/departments/:id", (req, res) => {
+  const { name, description, head_employee_id, budget, goals, status } = req.body;
+  
+  if (!name) {
+    return res.status(400).json({ error: "Department name is required" });
+  }
+
+  db.run(`UPDATE departments SET 
+    name = ?, description = ?, head_employee_id = ?, budget = ?, goals = ?, status = ?, updated_at = datetime('now')
+    WHERE id = ? AND company_id = 1`,
+    [name, description, head_employee_id, budget, goals, status, req.params.id],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        updatedID: req.params.id, 
+        message: "Department updated successfully" 
+      });
+    }
+  );
+});
+
+// Delete department (soft delete)
+app.delete("/departments/:id", (req, res) => {
+  // First check if department has employees
+  db.get("SELECT COUNT(*) as count FROM employees WHERE department_id = ? AND status = 'active'", 
+    [req.params.id], (err, result) => {
+    if (err) return res.status(500).json({ error: err.message });
+    
+    if (result.count > 0) {
+      return res.status(400).json({ 
+        error: `Cannot delete department. It has ${result.count} active employees. Please transfer them first.` 
+      });
+    }
+    
+    // Safe to delete
+    db.run("UPDATE departments SET status = 'inactive', updated_at = datetime('now') WHERE id = ?", 
+      [req.params.id], function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        deletedID: req.params.id,
+        message: "Department deactivated successfully" 
+      });
+    });
+  });
+});
+
+// Transfer employee between departments
+app.post("/departments/transfer", (req, res) => {
+  const { employee_id, from_department_id, to_department_id, notes } = req.body;
+  
+  if (!employee_id || !to_department_id) {
+    return res.status(400).json({ error: "Employee ID and target department are required" });
+  }
+
+  db.run(`UPDATE employees SET 
+    department_id = ?, notes = COALESCE(notes, '') || '\nTransferred to department ' || ? || ' on ' || datetime('now') || COALESCE(': ' || ?, ''),
+    updated_at = datetime('now')
+    WHERE id = ?`,
+    [to_department_id, to_department_id, notes, employee_id],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        employee_id,
+        from_department_id,
+        to_department_id,
+        message: "Employee transferred successfully" 
+      });
+    }
+  );
+});
+
+// Get department employees
+app.get("/departments/:id/employees", (req, res) => {
+  const query = `
+    SELECT 
+      e.*,
+      d.name as department_name
+    FROM employees e
+    LEFT JOIN departments d ON e.department_id = d.id
+    WHERE e.department_id = ? AND e.status = 'active'
+    ORDER BY e.first_name, e.last_name
+  `;
+  
+  db.all(query, [req.params.id], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+// =======================
+// Scheduling System Routes
+// =======================
+
+// ===== DEMAND DATA MANAGEMENT =====
+
+// Add demand data for analysis
+app.post("/api/demand/data", (req, res) => {
+  const { department_id, date, hour, sales_amount, customer_count, weather_condition } = req.body;
+  
+  if (!department_id || !date || hour === undefined) {
+    return res.status(400).json({ error: "Department ID, date, and hour are required" });
+  }
+
+  const day_of_week = new Date(date).getDay() + 1; // Convert to 1-7 format
+  
+  db.run(`INSERT INTO demand_data 
+    (department_id, date, hour, sales_amount, customer_count, day_of_week, weather_condition) 
+    VALUES (?, ?, ?, ?, ?, ?, ?)`, 
+    [department_id, date, hour, sales_amount, customer_count, day_of_week, weather_condition], 
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        id: this.lastID, 
+        message: "Demand data added successfully" 
+      });
+    }
+  );
+});
+
+// Get demand analysis for a department
+app.get("/api/demand/analysis/:departmentId", (req, res) => {
+  const { departmentId } = req.params;
+  const { weeks = 4 } = req.query;
+  
+  const query = `
+    SELECT 
+      hour,
+      day_of_week,
+      AVG(sales_amount) as avg_sales,
+      AVG(customer_count) as avg_customers,
+      COUNT(*) as data_points
+    FROM demand_data 
+    WHERE department_id = ? 
+      AND date >= date('now', '-${weeks} weeks')
+    GROUP BY hour, day_of_week
+    ORDER BY day_of_week, hour
+  `;
+  
+  db.all(query, [departmentId], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+// Get demand forecast for a specific date
+app.get("/api/demand/forecast/:departmentId/:date", (req, res) => {
+  const { departmentId, date } = req.params;
+  const forecastDate = new Date(date);
+  const dayOfWeek = forecastDate.getDay() + 1;
+  
+  const query = `
+    SELECT 
+      hour,
+      AVG(sales_amount) as predicted_sales,
+      AVG(customer_count) as predicted_customers,
+      COUNT(*) as historical_data_points
+    FROM demand_data 
+    WHERE department_id = ? 
+      AND day_of_week = ?
+      AND date >= date('now', '-12 weeks')
+    GROUP BY hour
+    ORDER BY hour
+  `;
+  
+  db.all(query, [departmentId, dayOfWeek], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({
+      department_id: departmentId,
+      forecast_date: date,
+      day_of_week: dayOfWeek,
+      hourly_forecast: rows
+    });
+  });
+});
+
+// ===== EMPLOYEE AVAILABILITY MANAGEMENT =====
+
+// Get employee availability
+app.get("/api/availability/employee/:employeeId", (req, res) => {
+  const { employeeId } = req.params;
+  
+  db.all(`SELECT * FROM employee_availability WHERE employee_id = ? ORDER BY day_of_week, start_time`, 
+    [employeeId], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+// Set employee availability
+app.post("/api/availability/set", (req, res) => {
+  const { employee_id, day_of_week, start_time, end_time, is_available, max_hours_per_week } = req.body;
+  
+  if (!employee_id || !day_of_week) {
+    return res.status(400).json({ error: "Employee ID and day of week are required" });
+  }
+
+  // Check if availability already exists for this employee and day
+  db.get(`SELECT id FROM employee_availability WHERE employee_id = ? AND day_of_week = ?`, 
+    [employee_id, day_of_week], (err, existing) => {
+    if (err) return res.status(500).json({ error: err.message });
+    
+    if (existing) {
+      // Update existing availability
+      db.run(`UPDATE employee_availability SET 
+        start_time = ?, end_time = ?, is_available = ?, max_hours_per_week = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE employee_id = ? AND day_of_week = ?`,
+        [start_time, end_time, is_available, max_hours_per_week, employee_id, day_of_week],
+        function (err) {
+          if (err) return res.status(500).json({ error: err.message });
+          res.json({ 
+            id: existing.id,
+            message: "Availability updated successfully" 
+          });
+        }
+      );
+    } else {
+      // Create new availability
+      db.run(`INSERT INTO employee_availability 
+        (employee_id, day_of_week, start_time, end_time, is_available, max_hours_per_week) 
+        VALUES (?, ?, ?, ?, ?, ?)`, 
+        [employee_id, day_of_week, start_time, end_time, is_available, max_hours_per_week], 
+        function (err) {
+          if (err) return res.status(500).json({ error: err.message });
+          res.json({ 
+            id: this.lastID, 
+            message: "Availability set successfully" 
+          });
+        }
+      );
+    }
+  });
+});
+
+// Delete availability
+app.delete("/api/availability/:id", (req, res) => {
+  db.run("DELETE FROM employee_availability WHERE id = ?", [req.params.id], function (err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ 
+      deletedID: req.params.id,
+      message: "Availability deleted successfully" 
+    });
+  });
+});
+
+// ===== SCHEDULE MANAGEMENT =====
+
+// Get schedules for a department
+app.get("/api/schedules/department/:departmentId", (req, res) => {
+  const { departmentId } = req.params;
+  const { status = 'all' } = req.query;
+  
+  let whereClause = "WHERE s.department_id = ?";
+  let params = [departmentId];
+  
+  if (status !== 'all') {
+    whereClause += " AND s.status = ?";
+    params.push(status);
+  }
+  
+  const query = `
+    SELECT 
+      s.*,
+      d.name as department_name,
+      COUNT(sa.id) as total_shifts
+    FROM schedules s
+    LEFT JOIN departments d ON s.department_id = d.id
+    LEFT JOIN shift_assignments sa ON s.id = sa.schedule_id
+    ${whereClause}
+    GROUP BY s.id
+    ORDER BY s.week_start_date DESC
+  `;
+  
+  db.all(query, params, (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+// Get schedule for a specific week
+app.get("/api/schedules/week/:weekStartDate", (req, res) => {
+  const { weekStartDate } = req.params;
+  const { departmentId } = req.query;
+  
+  let whereClause = "WHERE s.week_start_date = ?";
+  let params = [weekStartDate];
+  
+  if (departmentId) {
+    whereClause += " AND s.department_id = ?";
+    params.push(departmentId);
+  }
+  
+  const query = `
+    SELECT 
+      s.*,
+      d.name as department_name,
+      sa.id as shift_id,
+      sa.employee_id,
+      sa.date,
+      sa.start_time,
+      sa.end_time,
+      sa.position,
+      sa.hourly_rate,
+      sa.status as shift_status,
+      e.first_name || ' ' || e.last_name as employee_name
+    FROM schedules s
+    LEFT JOIN departments d ON s.department_id = d.id
+    LEFT JOIN shift_assignments sa ON s.id = sa.schedule_id
+    LEFT JOIN employees e ON sa.employee_id = e.id
+    ${whereClause}
+    ORDER BY s.department_id, sa.date, sa.start_time
+  `;
+  
+  db.all(query, params, (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+// Generate new schedule
+app.post("/api/schedules/generate", (req, res) => {
+  const { department_id, week_start_date, created_by } = req.body;
+  
+  if (!department_id || !week_start_date) {
+    return res.status(400).json({ error: "Department ID and week start date are required" });
+  }
+
+  // Create the schedule record
+  db.run(`INSERT INTO schedules 
+    (department_id, week_start_date, created_by, status) 
+    VALUES (?, ?, ?, 'draft')`, 
+    [department_id, week_start_date, created_by], 
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      
+      const scheduleId = this.lastID;
+      
+      // Basic schedule generation logic
+      // Get available employees for this department
+      db.all(`SELECT e.*, ea.day_of_week, ea.start_time, ea.end_time, ea.is_available
+              FROM employees e
+              LEFT JOIN employee_availability ea ON e.id = ea.employee_id
+              WHERE e.department_id = ? AND e.status = 'active'
+              ORDER BY e.scheduling_priority DESC, e.id`, 
+        [department_id], (err, employees) => {
+        if (err) return res.status(500).json({ error: err.message });
+        
+        // Generate basic shifts for the week (simplified algorithm)
+        const shifts = [];
+        const weekStart = new Date(week_start_date);
+        
+        for (let day = 0; day < 7; day++) {
+          const currentDate = new Date(weekStart);
+          currentDate.setDate(weekStart.getDate() + day);
+          const dayOfWeek = currentDate.getDay() + 1;
+          
+          // Find available employees for this day
+          const availableEmployees = employees.filter(emp => 
+            !emp.day_of_week || emp.day_of_week === dayOfWeek && emp.is_available
+          );
+          
+          // Create shifts for peak hours (simplified)
+          if (availableEmployees.length > 0) {
+            const employee = availableEmployees[0]; // Simple assignment
+            shifts.push({
+              schedule_id: scheduleId,
+              employee_id: employee.id,
+              date: currentDate.toISOString().split('T')[0],
+              start_time: '09:00',
+              end_time: '17:00',
+              position: employee.position || 'Staff',
+              hourly_rate: employee.hourly_rate || 15.00
+            });
+          }
+        }
+        
+        // Insert generated shifts
+        if (shifts.length > 0) {
+          const insertShift = db.prepare(`INSERT INTO shift_assignments 
+            (schedule_id, employee_id, date, start_time, end_time, position, hourly_rate) 
+            VALUES (?, ?, ?, ?, ?, ?, ?)`);
+          
+          shifts.forEach(shift => {
+            insertShift.run([
+              shift.schedule_id, shift.employee_id, shift.date, 
+              shift.start_time, shift.end_time, shift.position, shift.hourly_rate
+            ]);
+          });
+          
+          insertShift.finalize();
+        }
+        
+        res.json({ 
+          id: scheduleId,
+          shifts_created: shifts.length,
+          message: "Schedule generated successfully" 
+        });
+      });
+    }
+  );
+});
+
+// Update schedule
+app.put("/api/schedules/:id", (req, res) => {
+  const { status, total_labor_cost, predicted_demand_score } = req.body;
+  
+  db.run(`UPDATE schedules SET 
+    status = ?, total_labor_cost = ?, predicted_demand_score = ?
+    WHERE id = ?`,
+    [status, total_labor_cost, predicted_demand_score, req.params.id],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        updatedID: req.params.id, 
+        message: "Schedule updated successfully" 
+      });
+    }
+  );
+});
+
+// Publish schedule
+app.post("/api/schedules/:id/publish", (req, res) => {
+  db.run(`UPDATE schedules SET 
+    status = 'published', published_at = CURRENT_TIMESTAMP
+    WHERE id = ?`,
+    [req.params.id],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        scheduleID: req.params.id, 
+        message: "Schedule published successfully" 
+      });
+    }
+  );
+});
+
+// Delete schedule
+app.delete("/api/schedules/:id", (req, res) => {
+  // Delete associated shifts first
+  db.run("DELETE FROM shift_assignments WHERE schedule_id = ?", [req.params.id], (err) => {
+    if (err) return res.status(500).json({ error: err.message });
+    
+    // Delete the schedule
+    db.run("DELETE FROM schedules WHERE id = ?", [req.params.id], function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        deletedID: req.params.id,
+        message: "Schedule deleted successfully" 
+      });
+    });
+  });
+});
+
+// ===== SHIFT MANAGEMENT =====
+
+// Get shifts for an employee
+app.get("/api/shifts/employee/:employeeId", (req, res) => {
+  const { employeeId } = req.params;
+  const { startDate, endDate } = req.query;
+  
+  let whereClause = "WHERE sa.employee_id = ?";
+  let params = [employeeId];
+  
+  if (startDate && endDate) {
+    whereClause += " AND sa.date BETWEEN ? AND ?";
+    params.push(startDate, endDate);
+  }
+  
+  const query = `
+    SELECT 
+      sa.*,
+      s.week_start_date,
+      s.status as schedule_status,
+      d.name as department_name
+    FROM shift_assignments sa
+    LEFT JOIN schedules s ON sa.schedule_id = s.id
+    LEFT JOIN departments d ON s.department_id = d.id
+    ${whereClause}
+    ORDER BY sa.date, sa.start_time
+  `;
+  
+  db.all(query, params, (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+// Assign shift
+app.post("/api/shifts/assign", (req, res) => {
+  const { schedule_id, employee_id, date, start_time, end_time, position, hourly_rate } = req.body;
+  
+  if (!schedule_id || !employee_id || !date || !start_time || !end_time) {
+    return res.status(400).json({ error: "Schedule ID, employee ID, date, start time, and end time are required" });
+  }
+
+  db.run(`INSERT INTO shift_assignments 
+    (schedule_id, employee_id, date, start_time, end_time, position, hourly_rate) 
+    VALUES (?, ?, ?, ?, ?, ?, ?)`, 
+    [schedule_id, employee_id, date, start_time, end_time, position, hourly_rate], 
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        id: this.lastID, 
+        message: "Shift assigned successfully" 
+      });
+    }
+  );
+});
+
+// Update shift status
+app.put("/api/shifts/:id/status", (req, res) => {
+  const { status } = req.body;
+  
+  if (!status) {
+    return res.status(400).json({ error: "Status is required" });
+  }
+
+  db.run(`UPDATE shift_assignments SET status = ? WHERE id = ?`,
+    [status, req.params.id],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ 
+        updatedID: req.params.id, 
+        status,
+        message: "Shift status updated successfully" 
+      });
+    }
+  );
+});
+
+// Delete shift
+app.delete("/api/shifts/:id", (req, res) => {
+  db.run("DELETE FROM shift_assignments WHERE id = ?", [req.params.id], function (err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ 
+      deletedID: req.params.id,
+      message: "Shift deleted successfully" 
+    });
+  });
+});
+
+// ===== PERFORMANCE METRICS =====
+
+// Add actual performance data
+app.post("/api/metrics/actual", (req, res) => {
+  const { 
+    schedule_id, date, hour, actual_staff_count, actual_sales, 
+    customer_satisfaction_score, labor_cost_actual 
+app.get("/dashboard/stats", (req, res) => {
+  const stats = {};
+  
+  // Get total employees
+  db.get("SELECT COUNT(*) as total FROM employees WHERE status = 'active'", [], (err, result) => {
+    if (err) return res.status(500).json({ error: err.message });
+    stats.totalEmployees = result.total;
+    
+    // Get employees by department
+    db.all(`SELECT d.name, COUNT(e.id) as count 
+            FROM departments d 
+            LEFT JOIN employees e ON d.id = e.department_id AND e.status = 'active'
+            GROUP BY d.id, d.name`, [], (err, deptStats) => {
+      if (err) return res.status(500).json({ error: err.message });
+      stats.departmentStats = deptStats;
+      res.json(stats);
+    });
+  });
+});
+
+// Default route
+app.get("/", (req, res) => {
+  res.send("Staff Management System API is running 🚀");
+});
+
+// =======================
+// Start server
+// =======================
+app.listen(PORT, () => {
+  console.log(`🚀 Staff Management Server running on http://localhost:${PORT}`);
+});

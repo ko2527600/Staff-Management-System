@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Offboarding - Staff Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>Staff Management</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="employees.html" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>Employees</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="onboarding.html" class="nav-link">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Onboarding</span>
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a href="offboarding.html" class="nav-link">
+                        <i class="fas fa-user-minus"></i>
+                        <span>Offboarding</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-dashboard.html" class="nav-link">
+                        <i class="fas fa-user-tie"></i>
+                        <span>HR Management</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="main-header">
+            <div class="header-left">
+                <h1 class="page-title">Employee Offboarding</h1>
+                <p class="page-subtitle">Manage employee departures professionally</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" onclick="showInitiateOffboardingModal()">
+                    <i class="fas fa-plus"></i> Initiate Offboarding
+                </button>
+                <button class="btn btn-secondary" onclick="showAssetsModal()">
+                    <i class="fas fa-laptop"></i> Manage Assets
+                </button>
+            </div>
+        </header>
+
+        <!-- Offboarding Stats -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-minus"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="activeOffboardings">0</div>
+                        <div class="stat-label">Active Offboardings</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="pendingExitInterviews">0</div>
+                        <div class="stat-label">Pending Exit Interviews</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-laptop"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="assetsToReturn">0</div>
+                        <div class="stat-label">Assets to Return</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="completedThisMonth">0</div>
+                        <div class="stat-label">Completed This Month</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Offboardings -->
+        <section class="content-card">
+            <div class="card-header">
+                <h3 class="card-title">Active Offboardings</h3>
+                <div class="card-actions">
+                    <select id="statusFilter" class="form-select">
+                        <option value="all">All Status</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="refreshOffboardings()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="offboarding-grid" id="offboardingGrid">
+                    <!-- Offboarding cards will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pending Tasks -->
+        <section class="content-card">
+            <div class="card-header">
+                <h3 class="card-title">Tasks Requiring Attention</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Task</th>
+                                <th>Category</th>
+                                <th>Assigned To</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasksTable">
+                            <tr>
+                                <td colspan="7" class="text-center">Loading tasks...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Initiate Offboarding Modal -->
+    <div id="initiateOffboardingModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Initiate Employee Offboarding</h3>
+                <button class="modal-close" onclick="closeInitiateOffboardingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="initiateOffboardingForm">
+                    <div class="form-group">
+                        <label for="employeeSelect">Select Employee</label>
+                        <select id="employeeSelect" class="form-select" required>
+                            <option value="">Choose an employee...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="departureDate">Departure Date</label>
+                        <input type="date" id="departureDate" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastWorkingDay">Last Working Day</label>
+                        <input type="date" id="lastWorkingDay" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="departureType">Departure Type</label>
+                        <select id="departureType" class="form-select" required>
+                            <option value="voluntary">Voluntary Resignation</option>
+                            <option value="involuntary">Involuntary Termination</option>
+                            <option value="retirement">Retirement</option>
+                            <option value="layoff">Layoff</option>
+                            <option value="contract_end">Contract End</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="departureReason">Reason for Departure</label>
+                        <textarea id="departureReason" class="form-textarea" rows="3" placeholder="Brief description of departure reason..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="templateSelect">Offboarding Template</label>
+                        <select id="templateSelect" class="form-select" required>
+                            <option value="">Choose a template...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="offboardingNotes">Notes</label>
+                        <textarea id="offboardingNotes" class="form-textarea" rows="3" placeholder="Any special instructions or notes..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeInitiateOffboardingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="initiateOffboarding()">Initiate Offboarding</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offboarding Detail Modal -->
+    <div id="offboardingDetailModal" class="modal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="offboardingDetailTitle">Offboarding Progress</h3>
+                <button class="modal-close" onclick="closeOffboardingDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="offboardingDetailContent">
+                    <!-- Offboarding details will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeOffboardingDetailModal()">Close</button>
+                <button class="btn btn-info" onclick="scheduleExitInterview()">
+                    <i class="fas fa-comments"></i> Schedule Exit Interview
+                </button>
+                <button class="btn btn-success" onclick="generateOffboardingReport()">
+                    <i class="fas fa-file-pdf"></i> Generate Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exit Interview Modal -->
+    <div id="exitInterviewModal" class="modal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Exit Interview</h3>
+                <button class="modal-close" onclick="closeExitInterviewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="exitInterviewForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="interviewDate">Interview Date</label>
+                            <input type="date" id="interviewDate" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="interviewerSelect">Interviewer</label>
+                            <select id="interviewerSelect" class="form-select" required>
+                                <option value="">Select interviewer...</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-section">
+                        <h4>Satisfaction Ratings (1-5 scale)</h4>
+                        <div class="rating-grid">
+                            <div class="rating-item">
+                                <label>Overall Job Satisfaction</label>
+                                <div class="rating-stars" data-rating="overall_satisfaction">
+                                    <i class="fas fa-star" data-value="1"></i>
+                                    <i class="fas fa-star" data-value="2"></i>
+                                    <i class="fas fa-star" data-value="3"></i>
+                                    <i class="fas fa-star" data-value="4"></i>
+                                    <i class="fas fa-star" data-value="5"></i>
+                                </div>
+                            </div>
+                            <div class="rating-item">
+                                <label>Management Satisfaction</label>
+                                <div class="rating-stars" data-rating="management_satisfaction">
+                                    <i class="fas fa-star" data-value="1"></i>
+                                    <i class="fas fa-star" data-value="2"></i>
+                                    <i class="fas fa-star" data-value="3"></i>
+                                    <i class="fas fa-star" data-value="4"></i>
+                                    <i class="fas fa-star" data-value="5"></i>
+                                </div>
+                            </div>
+                            <div class="rating-item">
+                                <label>Work Environment</label>
+                                <div class="rating-stars" data-rating="work_environment">
+                                    <i class="fas fa-star" data-value="1"></i>
+                                    <i class="fas fa-star" data-value="2"></i>
+                                    <i class="fas fa-star" data-value="3"></i>
+                                    <i class="fas fa-star" data-value="4"></i>
+                                    <i class="fas fa-star" data-value="5"></i>
+                                </div>
+                            </div>
+                            <div class="rating-item">
+                                <label>Compensation & Benefits</label>
+                                <div class="rating-stars" data-rating="compensation_satisfaction">
+                                    <i class="fas fa-star" data-value="1"></i>
+                                    <i class="fas fa-star" data-value="2"></i>
+                                    <i class="fas fa-star" data-value="3"></i>
+                                    <i class="fas fa-star" data-value="4"></i>
+                                    <i class="fas fa-star" data-value="5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Would you recommend this company to others?</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="wouldRecommend" value="true"> Yes
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="wouldRecommend" value="false"> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reasonForLeaving">Primary Reason for Leaving</label>
+                        <textarea id="reasonForLeaving" class="form-textarea" rows="3" placeholder="Please describe the main reason for your departure..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="positiveFeedback">What did you enjoy most about working here?</label>
+                        <textarea id="positiveFeedback" class="form-textarea" rows="3" placeholder="Positive aspects of the job/company..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="improvementSuggestions">Suggestions for Improvement</label>
+                        <textarea id="improvementSuggestions" class="form-textarea" rows="3" placeholder="What could the company do better?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interviewNotes">Additional Notes</label>
+                        <textarea id="interviewNotes" class="form-textarea" rows="3" placeholder="Any additional comments or observations..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeExitInterviewModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveExitInterview()">Save Interview</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assets Management Modal -->
+    <div id="assetsModal" class="modal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Company Assets Management</h3>
+                <button class="modal-close" onclick="closeAssetsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="assetsContent">
+                    <!-- Assets content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAssetsModal()">Close</button>
+                <button class="btn btn-primary" onclick="addNewAsset()">
+                    <i class="fas fa-plus"></i> Add Asset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/offboarding.js"></script>
+</body>
+</html>

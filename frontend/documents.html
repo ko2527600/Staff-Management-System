@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Management - Staff Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="dashboard-layout">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fas fa-building"></i>
+        <span>Staff Management</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="employees.html" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Employees</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="departments.html" class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="scheduling.html" class="nav-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Scheduling</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="hr-dashboard.html" class="nav-link">
+            <i class="fas fa-user-tie"></i>
+            <span>HR Management</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="documents.html" class="nav-link">
+            <i class="fas fa-file-alt"></i>
+            <span>Documents</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="add-employee.html" class="nav-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Add Employee</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="reports.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <header class="main-header">
+      <div class="header-left">
+        <h1 class="page-title">Document Management</h1>
+        <p class="page-subtitle">Manage employee documents, certifications, and files</p>
+      </div>
+    </header>
+
+    <div class="content-card">
+
+        <!-- Document Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalDocuments">0</h3>
+                    <p>Total Documents</p>
+                </div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="expiringDocuments">0</h3>
+                    <p>Expiring Soon</p>
+                </div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="confidentialDocuments">0</h3>
+                    <p>Confidential</p>
+                </div>
+            </div>
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="fas fa-certificate"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="certificationDocuments">0</h3>
+                    <p>Certifications</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-search"></i> Search & Filter Documents</h3>
+            </div>
+            <div class="card-body">
+                <div class="search-filters">
+                    <div class="filter-group">
+                        <label for="searchQuery">Search Documents:</label>
+                        <input type="text" id="searchQuery" placeholder="Search by document name or type...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="employeeFilter">Employee:</label>
+                        <select id="employeeFilter">
+                            <option value="">All Employees</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="typeFilter">Document Type:</label>
+                        <select id="typeFilter">
+                            <option value="">All Types</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="expiringFilter">Expiring:</label>
+                        <select id="expiringFilter">
+                            <option value="">All Documents</option>
+                            <option value="7">Next 7 days</option>
+                            <option value="30">Next 30 days</option>
+                            <option value="90">Next 90 days</option>
+                        </select>
+                    </div>
+                    <button id="searchBtn" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <button id="clearBtn" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Document Section -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-upload"></i> Upload New Document</h3>
+            </div>
+            <div class="card-body">
+                <form id="uploadForm" class="upload-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="uploadEmployee">Employee:</label>
+                            <select id="uploadEmployee" required>
+                                <option value="">Select Employee</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="uploadType">Document Type:</label>
+                            <select id="uploadType" required>
+                                <option value="">Select Type</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="uploadExpiration">Expiration Date (Optional):</label>
+                            <input type="date" id="uploadExpiration">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="uploadConfidential"> Confidential Document
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="documentFile">Select Document:</label>
+                        <input type="file" id="documentFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.gif" required>
+                        <small class="form-help">Supported formats: PDF, Word, Excel, Text, Images (Max 10MB)</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload Document
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Documents List -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-list"></i> Documents</h3>
+                <div class="card-actions">
+                    <button id="refreshBtn" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table id="documentsTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Document Name</th>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Upload Date</th>
+                                <th>Expiration</th>
+                                <th>Size</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documentsTableBody">
+                            <!-- Documents will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noDocuments" class="no-data" style="display: none;">
+                    <i class="fas fa-file-alt"></i>
+                    <p>No documents found</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Preview Modal -->
+    <div id="previewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="previewTitle">Document Preview</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="previewContent">
+                    <!-- Preview content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="downloadBtn" class="btn btn-primary">
+                    <i class="fas fa-download"></i> Download
+                </button>
+                <button class="btn btn-secondary close-modal">Close</button>
+            </div>
+        </div>
+    </div>
+  </main>
+
+    <script src="js/documents.js"></script>
+</body>
+</html>

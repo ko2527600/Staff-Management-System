@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Department - Staff Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="dashboard-layout">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fas fa-building"></i>
+        <span>Staff Management</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="employees.html" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Employees</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="departments.html" class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="scheduling.html" class="nav-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Scheduling</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="hr-dashboard.html" class="nav-link">
+            <i class="fas fa-user-tie"></i>
+            <span>HR Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="documents.html" class="nav-link">
+            <i class="fas fa-file-alt"></i>
+            <span>Documents</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="add-employee.html" class="nav-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Add Employee</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="reports.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-edit"></i> Edit Department</h1>
+            <div class="page-actions">
+                <button onclick="goBack()" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Department
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-building"></i> Department Information</h3>
+            </div>
+            <div class="card-body">
+                <form id="editDepartmentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">Department Name *</label>
+                            <input type="text" id="name" name="name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" name="location" class="form-control" placeholder="e.g., Building A, Floor 2">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" class="form-control" rows="3" placeholder="Department description and responsibilities"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="head_employee_id">Department Head</label>
+                            <select id="head_employee_id" name="head_employee_id" class="form-control">
+                                <option value="">Select Department Head</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="budget">Budget</label>
+                            <input type="number" id="budget" name="budget" class="form-control" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Department Phone</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="e.g., +1 (555) 123-4567">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Department Email</label>
+                            <input type="email" id="email" name="email" class="form-control" placeholder="e.g., department@company.com">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Update Department
+                        </button>
+                        <button type="button" onclick="resetForm()" class="btn btn-secondary">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                        <button type="button" onclick="deleteDepartment()" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete Department
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Department Statistics -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-chart-bar"></i> Department Statistics</h3>
+            </div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalEmployees">0</h3>
+                            <p>Total Employees</p>
+                        </div>
+                    </div>
+                    <div class="stat-card info">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="activeEmployees">0</h3>
+                            <p>Active Employees</p>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="avgSalary">$0</h3>
+                            <p>Average Salary</p>
+                        </div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="createdDate">-</h3>
+                            <p>Created Date</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDepartmentId = null;
+        let originalData = {};
+
+        // Get department ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        currentDepartmentId = urlParams.get('id');
+
+        if (!currentDepartmentId) {
+            alert('No department ID provided');
+            window.location.href = 'departments.html';
+        }
+
+        // Load department data when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDepartmentData();
+            loadEmployees();
+        });
+
+        async function loadDepartmentData() {
+            try {
+                const response = await fetch(`http://localhost:5000/departments/${currentDepartmentId}`);
+                if (!response.ok) {
+                    throw new Error('Department not found');
+                }
+                
+                const department = await response.json();
+                originalData = { ...department };
+                populateForm(department);
+                updateStatistics(department);
+
+            } catch (error) {
+                console.error('Error loading department:', error);
+                showNotification('Error loading department: ' + error.message, 'error');
+            }
+        }
+
+        async function loadEmployees() {
+            try {
+                // Load all employees for department head selection
+                const response = await fetch('http://localhost:5000/employees');
+                if (response.ok) {
+                    const employees = await response.json();
+                    populateEmployeeSelect(employees);
+                }
+
+                // Load department employees for statistics
+                const deptEmpResponse = await fetch(`http://localhost:5000/departments/${currentDepartmentId}/employees`);
+                if (deptEmpResponse.ok) {
+                    const deptEmployees = await deptEmpResponse.json();
+                    updateEmployeeStatistics(deptEmployees);
+                }
+            } catch (error) {
+                console.error('Error loading employees:', error);
+            }
+        }
+
+        function populateForm(department) {
+            document.getElementById('name').value = department.name || '';
+            document.getElementById('description').value = department.description || '';
+            document.getElementById('location').value = department.location || '';
+            document.getElementById('head_employee_id').value = department.head_employee_id || '';
+            document.getElementById('budget').value = department.budget || '';
+            document.getElementById('phone').value = department.phone || '';
+            document.getElementById('email').value = department.email || '';
+        }
+
+        function populateEmployeeSelect(employees) {
+            const select = document.getElementById('head_employee_id');
+            select.innerHTML = '<option value="">Select Department Head</option>';
+            
+            employees.forEach(employee => {
+                const option = document.createElement('option');
+                option.value = employee.id;
+                option.textContent = `${employee.first_name} ${employee.last_name} - ${employee.position || 'No Position'}`;
+                select.appendChild(option);
+            });
+
+            // Set current head if exists
+            if (originalData.head_employee_id) {
+                select.value = originalData.head_employee_id;
+            }
+        }
+
+        function updateStatistics(department) {
+            document.getElementById('createdDate').textContent = 
+                department.created_at ? new Date(department.created_at).toLocaleDateString() : 'N/A';
+        }
+
+        function updateEmployeeStatistics(employees) {
+            const total = employees.length;
+            const active = employees.filter(emp => emp.status === 'active').length;
+            
+            // Calculate average salary
+            const salaries = employees.filter(emp => emp.salary).map(emp => parseFloat(emp.salary));
+            const avgSalary = salaries.length > 0 ? 
+                salaries.reduce((sum, sal) => sum + sal, 0) / salaries.length : 0;
+
+            document.getElementById('totalEmployees').textContent = total;
+            document.getElementById('activeEmployees').textContent = active;
+            document.getElementById('avgSalary').textContent = `$${Math.round(avgSalary).toLocaleString()}`;
+        }
+
+        // Handle form submission
+        document.getElementById('editDepartmentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const departmentData = Object.fromEntries(formData.entries());
+
+            // Convert empty strings to null for optional fields
+            Object.keys(departmentData).forEach(key => {
+                if (departmentData[key] === '') {
+                    departmentData[key] = null;
+                }
+            });
+
+            try {
+                const response = await fetch(`http://localhost:5000/departments/${currentDepartmentId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(departmentData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to update department');
+                }
+
+                showNotification('Department updated successfully!', 'success');
+                
+                // Reload data to show updates
+                setTimeout(() => {
+                    loadDepartmentData();
+                }, 1000);
+
+            } catch (error) {
+                console.error('Error updating department:', error);
+                showNotification('Error updating department: ' + error.message, 'error');
+            }
+        });
+
+        function resetForm() {
+            populateForm(originalData);
+        }
+
+        async function deleteDepartment() {
+            if (!confirm('Are you sure you want to delete this department? This action cannot be undone.')) {
+                return;
+            }
+
+            if (!confirm('This will also remove all employees from this department. Are you absolutely sure?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:5000/departments/${currentDepartmentId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to delete department');
+                }
+
+                showNotification('Department deleted successfully!', 'success');
+                
+                // Redirect to departments page after deletion
+                setTimeout(() => {
+                    window.location.href = 'departments.html';
+                }, 2000);
+
+            } catch (error) {
+                console.error('Error deleting department:', error);
+                showNotification('Error deleting department: ' + error.message, 'error');
+            }
+        }
+
+        function goBack() {
+            window.location.href = `department-details.html?id=${currentDepartmentId}`;
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+                <button class="notification-close">&times;</button>
+            `;
+
+            // Add to page
+            document.body.appendChild(notification);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+
+            // Close button functionality
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            });
+        }
+    </script>
+  </main>
+</body>
+</html>

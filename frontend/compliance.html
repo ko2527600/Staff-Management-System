@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compliance Management - Staff Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>Staff Management</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="employees.html" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>Employees</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="training.html" class="nav-link">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>Training</span>
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a href="compliance.html" class="nav-link">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Compliance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="hr-dashboard.html" class="nav-link">
+                        <i class="fas fa-user-tie"></i>
+                        <span>HR Management</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="main-header">
+            <div class="header-left">
+                <h1 class="page-title">Compliance Management</h1>
+                <p class="page-subtitle">Monitor and manage regulatory compliance</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" onclick="showAddRuleModal()">
+                    <i class="fas fa-plus"></i> Add Rule
+                </button>
+                <button class="btn btn-secondary" onclick="showTrackingModal()">
+                    <i class="fas fa-user-check"></i> Track Employee
+                </button>
+            </div>
+        </header>
+
+        <!-- Compliance Dashboard -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="totalRules">0</div>
+                        <div class="stat-label">Active Rules</div>
+                    </div>
+                </div>
+                <div class="stat-card compliant">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="compliantCount">0</div>
+                        <div class="stat-label">Compliant</div>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="nonCompliantCount">0</div>
+                        <div class="stat-label">Non-Compliant</div>
+                    </div>
+                </div>
+                <div class="stat-card urgent">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="upcomingReviews">0</div>
+                        <div class="stat-label">Upcoming Reviews</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Compliance Tabs -->
+        <section class="content-card">
+            <div class="card-header">
+                <div class="tab-navigation">
+                    <button class="tab-btn active" onclick="switchTab('dashboard')" data-tab="dashboard">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('rules')" data-tab="rules">
+                        <i class="fas fa-list-alt"></i> Rules
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('tracking')" data-tab="tracking">
+                        <i class="fas fa-user-check"></i> Tracking
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('violations')" data-tab="violations">
+                        <i class="fas fa-exclamation-circle"></i> Violations
+                    </button>
+                </div>
+                <div class="card-actions">
+                    <select id="departmentFilter" class="form-select">
+                        <option value="">All Departments</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Dashboard Tab Content -->
+                <div id="dashboardTab" class="tab-content active">
+                    <div class="dashboard-grid">
+                        <div class="dashboard-section">
+                            <h3>Compliance by Category</h3>
+                            <div id="categoryChart" class="chart-container">
+                                <!-- Category compliance chart will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="dashboard-section">
+                            <h3>Upcoming Deadlines</h3>
+                            <div id="upcomingDeadlines" class="deadlines-list">
+                                <!-- Upcoming deadlines will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rules Tab Content -->
+                <div id="rulesTab" class="tab-content">
+                    <div class="rules-grid" id="rulesGrid">
+                        <!-- Compliance rules will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Tracking Tab Content -->
+                <div id="trackingTab" class="tab-content">
+                    <div class="tracking-grid" id="trackingGrid">
+                        <!-- Compliance tracking will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Violations Tab Content -->
+                <div id="violationsTab" class="tab-content">
+                    <div class="violations-grid" id="violationsGrid">
+                        <!-- Compliance violations will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Rule Modal -->
+    <div id="addRuleModal" class="modal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Add Compliance Rule</h3>
+                <button class="modal-close" onclick="closeAddRuleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addRuleForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="ruleName">Rule Name</label>
+                            <input type="text" id="ruleName" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ruleCategory">Category</label>
+                            <select id="ruleCategory" class="form-select" required>
+                                <option value="">Select category...</option>
+                                <option value="safety">Safety</option>
+                                <option value="data_protection">Data Protection</option>
+                                <option value="financial">Financial</option>
+                                <option value="employment">Employment Law</option>
+                                <option value="environmental">Environmental</option>
+                                <option value="quality">Quality Assurance</option>
+                                <option value="security">Security</option>
+                                <option value="training">Training & Certification</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ruleDescription">Description</label>
+                        <textarea id="ruleDescription" class="form-textarea" rows="3"></textarea>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="regulatoryBody">Regulatory Body</label>
+                            <input type="text" id="regulatoryBody" class="form-input" placeholder="e.g., OSHA, GDPR, SOX">
+                        </div>
+                        <div class="form-group">
+                            <label for="complianceFrequency">Review Frequency</label>
+                            <select id="complianceFrequency" class="form-select">
+                                <option value="monthly">Monthly</option>
+                                <option value="quarterly">Quarterly</option>
+                                <option value="semi_annual">Semi-Annual</option>
+                                <option value="annual">Annual</option>
+                                <option value="biennial">Biennial</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="rulePriority">Priority</label>
+                            <select id="rulePriority" class="form-select">
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ruleDepartment">Department</label>
+                            <select id="ruleDepartment" class="form-select">
+                                <option value="">All Departments</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="requiredActions">Required Actions</label>
+                        <textarea id="requiredActions" class="form-textarea" rows="3" placeholder="List the actions required for compliance..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="documentationRequired"> Documentation Required
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddRuleModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addRule()">Add Rule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Track Employee Modal -->
+    <div id="trackingModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Track Employee Compliance</h3>
+                <button class="modal-close" onclick="closeTrackingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="trackingForm">
+                    <div class="form-group">
+                        <label for="trackingEmployee">Employee</label>
+                        <select id="trackingEmployee" class="form-select" required>
+                            <option value="">Select employee...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="trackingRule">Compliance Rule</label>
+                        <select id="trackingRule" class="form-select" required>
+                            <option value="">Select rule...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="trackingStatus">Initial Status</label>
+                        <select id="trackingStatus" class="form-select">
+                            <option value="pending">Pending Review</option>
+                            <option value="compliant">Compliant</option>
+                            <option value="non_compliant">Non-Compliant</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nextReviewDate">Next Review Date</label>
+                        <input type="date" id="nextReviewDate" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="trackingNotes">Notes</label>
+                        <textarea id="trackingNotes" class="form-textarea" rows="3" placeholder="Any additional notes..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeTrackingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addTracking()">Start Tracking</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/compliance.js"></script>
+</body>
+</html>

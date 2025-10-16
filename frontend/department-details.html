@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Details - Staff Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="dashboard-layout">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fas fa-building"></i>
+        <span>Staff Management</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="employees.html" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Employees</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="departments.html" class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="scheduling.html" class="nav-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Scheduling</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="hr-dashboard.html" class="nav-link">
+            <i class="fas fa-user-tie"></i>
+            <span>HR Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="documents.html" class="nav-link">
+            <i class="fas fa-file-alt"></i>
+            <span>Documents</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="add-employee.html" class="nav-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Add Employee</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="reports.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-building"></i> <span id="departmentName">Department Details</span></h1>
+            <div class="page-actions">
+                <button onclick="editDepartment()" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Edit Department
+                </button>
+                <button onclick="goBack()" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Departments
+                </button>
+            </div>
+        </div>
+
+        <!-- Department Info Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-info-circle"></i> Department Information</h3>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Department Name:</label>
+                        <span id="deptName">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Description:</label>
+                        <span id="deptDescription">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Department Head:</label>
+                        <span id="deptHead">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Budget:</label>
+                        <span id="deptBudget">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Location:</label>
+                        <span id="deptLocation">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Total Employees:</label>
+                        <span id="employeeCount">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalEmployees">0</h3>
+                    <p>Total Employees</p>
+                </div>
+            </div>
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="activeEmployees">0</h3>
+                    <p>Active Employees</p>
+                </div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="avgSalary">$0</h3>
+                    <p>Average Salary</p>
+                </div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="performance">0%</h3>
+                    <p>Performance Score</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Employees -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-users"></i> Department Employees</h3>
+                <div class="card-actions">
+                    <button onclick="addEmployeeToDepartment()" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Add Employee
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table id="employeesTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Name</th>
+                                <th>Position</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Hire Date</th>
+                                <th>Salary</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTableBody">
+                            <!-- Employees will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noEmployees" class="no-data" style="display: none;">
+                    <i class="fas fa-users"></i>
+                    <p>No employees found in this department</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDepartmentId = null;
+        let departmentData = null;
+
+        // Get department ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        currentDepartmentId = urlParams.get('id');
+
+        if (!currentDepartmentId) {
+            alert('No department ID provided');
+            window.location.href = 'departments.html';
+        }
+
+        // Load department details when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDepartmentDetails();
+        });
+
+        async function loadDepartmentDetails() {
+            try {
+                // Load department info
+                const deptResponse = await fetch(`http://localhost:5000/departments/${currentDepartmentId}`);
+                if (!deptResponse.ok) {
+                    throw new Error('Department not found');
+                }
+                
+                departmentData = await deptResponse.json();
+                displayDepartmentInfo(departmentData);
+
+                // Load department employees
+                const empResponse = await fetch(`http://localhost:5000/departments/${currentDepartmentId}/employees`);
+                if (empResponse.ok) {
+                    const employees = await empResponse.json();
+                    displayEmployees(employees);
+                    updateStatistics(employees);
+                }
+
+            } catch (error) {
+                console.error('Error loading department details:', error);
+                showNotification('Error loading department details: ' + error.message, 'error');
+            }
+        }
+
+        function displayDepartmentInfo(dept) {
+            document.getElementById('departmentName').textContent = dept.name;
+            document.getElementById('deptName').textContent = dept.name;
+            document.getElementById('deptDescription').textContent = dept.description || 'No description';
+            document.getElementById('deptHead').textContent = dept.head_name || 'No head assigned';
+            document.getElementById('deptBudget').textContent = dept.budget ? `$${parseFloat(dept.budget).toLocaleString()}` : 'Not set';
+            document.getElementById('deptLocation').textContent = dept.location || 'Not specified';
+            document.getElementById('employeeCount').textContent = dept.employee_count || '0';
+        }
+
+        function displayEmployees(employees) {
+            const tbody = document.getElementById('employeesTableBody');
+            const noEmployees = document.getElementById('noEmployees');
+
+            if (employees.length === 0) {
+                tbody.innerHTML = '';
+                noEmployees.style.display = 'block';
+                return;
+            }
+
+            noEmployees.style.display = 'none';
+            
+            tbody.innerHTML = employees.map(emp => {
+                const photoUrl = emp.profile_photo ? 
+                    `http://localhost:5000/${emp.profile_photo}` : 
+                    'https://via.placeholder.com/40x40?text=No+Photo';
+                
+                const hireDate = emp.hire_date ? new Date(emp.hire_date).toLocaleDateString() : 'N/A';
+                const salary = emp.salary ? `$${parseFloat(emp.salary).toLocaleString()}` : 'Not set';
+
+                return `
+                    <tr>
+                        <td>
+                            <img src="${photoUrl}" alt="${emp.first_name} ${emp.last_name}" 
+                                 class="employee-photo" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                        </td>
+                        <td>${emp.first_name} ${emp.last_name}</td>
+                        <td>${emp.position || 'Not set'}</td>
+                        <td>${emp.email || 'Not set'}</td>
+                        <td>${emp.phone || 'Not set'}</td>
+                        <td>${hireDate}</td>
+                        <td>${salary}</td>
+                        <td>
+                            <button onclick="viewEmployee(${emp.id})" class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button onclick="editEmployee(${emp.id})" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStatistics(employees) {
+            const total = employees.length;
+            const active = employees.filter(emp => emp.status === 'active').length;
+            
+            // Calculate average salary
+            const salaries = employees.filter(emp => emp.salary).map(emp => parseFloat(emp.salary));
+            const avgSalary = salaries.length > 0 ? 
+                salaries.reduce((sum, sal) => sum + sal, 0) / salaries.length : 0;
+
+            // Mock performance score (you can implement real calculation)
+            const performance = Math.floor(Math.random() * 20) + 80; // 80-100%
+
+            document.getElementById('totalEmployees').textContent = total;
+            document.getElementById('activeEmployees').textContent = active;
+            document.getElementById('avgSalary').textContent = `$${Math.round(avgSalary).toLocaleString()}`;
+            document.getElementById('performance').textContent = `${performance}%`;
+        }
+
+        function editDepartment() {
+            // Redirect to edit department page (you'll need to create this)
+            window.location.href = `edit-department.html?id=${currentDepartmentId}`;
+        }
+
+        function addEmployeeToDepartment() {
+            // Redirect to add employee page with department pre-selected
+            window.location.href = `add-employee.html?department=${currentDepartmentId}`;
+        }
+
+        function viewEmployee(employeeId) {
+            window.location.href = `employee-profile.html?id=${employeeId}`;
+        }
+
+        function editEmployee(employeeId) {
+            window.location.href = `edit-employee.html?id=${employeeId}`;
+        }
+
+        function goBack() {
+            window.location.href = 'departments.html';
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+                <button class="notification-close">&times;</button>
+            `;
+
+            // Add to page
+            document.body.appendChild(notification);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+
+            // Close button functionality
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            });
+        }
+    </script>
+  </main>
+</body>
+</html>

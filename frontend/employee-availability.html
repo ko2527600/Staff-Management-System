@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Management System - Employee Availability</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-layout">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fas fa-building"></i>
+        <span>Staff Management</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="employees.html" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Employees</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="departments.html" class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="scheduling.html" class="nav-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Scheduling</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="hr-dashboard.html" class="nav-link">
+            <i class="fas fa-user-tie"></i>
+            <span>HR Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="documents.html" class="nav-link">
+            <i class="fas fa-file-alt"></i>
+            <span>Documents</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="add-employee.html" class="nav-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Add Employee</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="reports.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+  <div class="container">
+    <!-- Back Button -->
+    <div style="margin-bottom: 1rem;">
+      <a href="employees.html" class="btn btn-secondary">← Back to Employees</a>
+    </div>
+
+    <!-- Employee Availability Management -->
+    <div class="card">
+      <div class="card-header">
+        <h1 class="page-title">📅 Employee Availability Management</h1>
+        <div id="employeeInfo" class="employee-info">
+          <div class="loading">Loading employee information...</div>
+        </div>
+      </div>
+
+      <!-- Availability Form -->
+      <div class="availability-management">
+        <!-- Weekly Availability -->
+        <div class="section">
+          <h2>🗓️ Weekly Availability</h2>
+          <p class="section-description">Set your regular weekly availability. This helps managers create better schedules.</p>
+          
+          <div class="weekly-availability-form">
+            <div class="days-container">
+              <div class="day-card" data-day="0">
+                <div class="day-header">
+                  <h3>Sunday</h3>
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="day-enabled" data-day="0">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="day-content">
+                  <div class="time-range">
+                    <label>Start Time:</label>
+                    <input type="time" class="start-time" data-day="0" value="09:00">
+                  </div>
+                  <div class="time-range">
+                    <label>End Time:</label>
+                    <input type="time" class="end-time" data-day="0" value="17:00">
+                  </div>
+                  <div class="break-time">
+                    <label>
+                      <input type="checkbox" class="has-break" data-day="0">
+                      Include break time
+                    </label>
+                    <div class="break-details hidden">
+                      <input type="time" class="break-start" data-day="0" value="12:00">
+                      <span>to</span>
+                      <input type="time" class="break-end" data-day="0" value="13:00">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="day-card" data-day="1">
+                <div class="day-header">
+                  <h3>Monday</h3>
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="day-enabled" data-day="1" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="day-content">
+                  <div class="time-range">
+                    <label>Start Time:</label>
+                    <input type="time" class="start-time" data-day="1" value="09:00">
+                  </div>
+                  <div class="time-range">
+                    <label>End Time:</label>
+                    <input type="time" class="end-time" data-day="1" value="17:00">
+                  </div>
+                  <div class="break-time">
+                    <label>
+                      <input type="checkbox" class="has-break" data-day="1">
+                      Include break time
+                    </label>
+                    <div class="break-details hidden">
+                      <input type="time" class="break-start" data-day="1" value="12:00">
+                      <span>to</span>
+                      <input type="time" class="break-end" data-day="1" value="13:00">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="day-card" data-day="2">
+                <div class="day-header">
+                  <h3>Tuesday</h3>
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="day-enabled" data-day="2" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="day-content">
+                  <div class="time-range">
+                    <label>Start Time:</label>
+                    <input type="time" class="start-time" data-day="2" value="09:00">
+                  </div>
+                  <div class="time-range">
+                    <label>End Time:</label>
+                    <input type="time" class="end-time" data-day="2" value="17:00">
+                  </div>
+                  <div class="break-time">
+                    <label>
+                      <input type="checkbox" class="has-break" data-day="2">
+                      Include break time
+                    </label>
+                    <div class="break-details hidden">
+                      <input type="time" class="break-start" data-day="2" value="12:00">
+                      <span>to</span>
+                      <input type="time" class="break-end" data-day="2" value="13:00">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="day-card" data-day="3">
+                <div class="day-header">
+                  <h3>Wednesday</h3>
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="day-enabled" data-day="3" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="day-content">
+                  <div class="time-range">
+                    <label>Start Time:</label>
+                    <input type="time" class="start-time" data-day="3" value="09:00">
+                  </div>
+                  <div class="time-range">
+                    <label>End Time:</label>
+                    <input type="time" class="end-time" data-day="3" value="17:00">
+                  </div>
+                  <div class="break-time">
+                    <label>
+                      <input type="checkbox" class="has-break" data-day="3">
+                      Include break time
+                    </label>
+                    <div class="break-details hidden">
+                      <input type="time" class="break-start" data-day="3" value="12:00">
+                      <span>to</span>
+                      <input type="time" class="break-end" data-day="3" value="13:00">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="day-card" data-day="4">
+                <div class="day-header">
+                  <h3>Thursday</h3>
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="day-enabled" data-day="4" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="day-content">
+                  <div class="time-range">
+                    <label>Start Time:</label>
+                    <input type="time" class="start-time" data-day="4" value="09:00">
+                  </div>
+                  <div class="time-range">
+                    <label>End Time:</label>
+                    <input type="time" class="end-time" data-day="4" value="17:00">
+                  </div>
+                  <div class="break-time">
+                    <label>
+                      <input type="checkbox" class="has-break" data-day="4">
+                      Include break time
+                    </label>
+                    <div class="break-details hidden">
+                      <input type="time" class="break-start" data-day="4" value="12:00">
+                      <span>to</span>
+                      <input type="time" class="break-end" data-day="4" value="13:00">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="day-card" data-day="5">
+                <div class="day-header">
+                  <h3>Friday</h3>
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="day-enabled" data-day="5" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="day-content">
+                  <div class="time-range">
+                    <label>Start Time:</label>
+                    <input type="time" class="start-time" data-day="5" value="09:00">
+                  </div>
+                  <div class="time-range">
+                    <label>End Time:</label>
+                    <input type="time" class="end-time" data-day="5" value="17:00">
+                  </div>
+                  <div class="break-time">
+                    <label>
+                      <input type="checkbox" class="has-break" data-day="5">
+                      Include break time
+                    </label>
+                    <div class="break-details hidden">
+                      <input type="time" class="break-start" data-day="5" value="12:00">
+                      <span>to</span>
+                      <input type="time" class="break-end" data-day="5" value="13:00">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="day-card" data-day="6">
+                <div class="day-header">
+                  <h3>Saturday</h3>
+                  <label class="toggle-switch">
+                    <input type="checkbox" class="day-enabled" data-day="6">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="day-content">
+                  <div class="time-range">
+                    <label>Start Time:</label>
+                    <input type="time" class="start-time" data-day="6" value="09:00">
+                  </div>
+                  <div class="time-range">
+                    <label>End Time:</label>
+                    <input type="time" class="end-time" data-day="6" value="17:00">
+                  </div>
+                  <div class="break-time">
+                    <label>
+                      <input type="checkbox" class="has-break" data-day="6">
+                      Include break time
+                    </label>
+                    <div class="break-details hidden">
+                      <input type="time" class="break-start" data-day="6" value="12:00">
+                      <span>to</span>
+                      <input type="time" class="break-end" data-day="6" value="13:00">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button onclick="copyToAllDays()" class="btn btn-secondary">📋 Copy Monday to All Days</button>
+              <button onclick="clearAllDays()" class="btn btn-secondary">🗑️ Clear All</button>
+              <button onclick="saveWeeklyAvailability()" class="btn btn-primary">💾 Save Weekly Availability</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Availability Calendar View -->
+        <div class="section">
+          <h2>📅 Availability Calendar</h2>
+          <p class="section-description">Visual overview of your weekly availability and time off requests.</p>
+          
+          <div class="calendar-section">
+            <div class="calendar-controls">
+              <button onclick="previousWeek()" class="btn btn-secondary">← Previous Week</button>
+              <h3 id="currentWeekDisplay">Loading...</h3>
+              <button onclick="nextWeek()" class="btn btn-secondary">Next Week →</button>
+            </div>
+            
+            <div class="calendar-grid">
+              <div class="calendar-header">
+                <div class="time-column">Time</div>
+                <div class="day-column">Sun</div>
+                <div class="day-column">Mon</div>
+                <div class="day-column">Tue</div>
+                <div class="day-column">Wed</div>
+                <div class="day-column">Thu</div>
+                <div class="day-column">Fri</div>
+                <div class="day-column">Sat</div>
+              </div>
+              
+              <div id="calendarBody" class="calendar-body">
+                <div class="loading">Loading calendar...</div>
+              </div>
+            </div>
+            
+            <div class="calendar-legend">
+              <div class="legend-item">
+                <div class="legend-color available"></div>
+                <span>Available</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color unavailable"></div>
+                <span>Not Available</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color time-off"></div>
+                <span>Time Off</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time Off Requests -->
+        <div class="section">
+          <h2>🏖️ Time Off Requests</h2>
+          <p class="section-description">Request time off for specific dates. These will be considered during scheduling.</p>
+          
+          <div class="time-off-section">
+            <div class="time-off-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Start Date:</label>
+                  <input type="date" id="timeOffStart" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label>End Date:</label>
+                  <input type="date" id="timeOffEnd" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label>Type:</label>
+                  <select id="timeOffType" class="form-control">
+                    <option value="vacation">Vacation</option>
+                    <option value="sick">Sick Leave</option>
+                    <option value="personal">Personal</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group full-width">
+                  <label>Reason (Optional):</label>
+                  <textarea id="timeOffReason" class="form-control" rows="2" placeholder="Brief description of time off request..."></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button onclick="addTimeOffRequest()" class="btn btn-primary">➕ Add Time Off Request</button>
+              </div>
+            </div>
+
+            <div class="time-off-list">
+              <h3>Pending & Approved Time Off</h3>
+              <div id="timeOffRequests">
+                <div class="loading">Loading time off requests...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    let currentEmployeeId = null;
+    let currentEmployee = null;
+    let currentWeekStart = new Date();
+    let employeeAvailability = [];
+    let timeOffRequests = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get employee ID from URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      currentEmployeeId = urlParams.get('id');
+      
+      if (currentEmployeeId) {
+        loadEmployeeInfo();
+        loadEmployeeAvailability();
+        loadTimeOffRequests();
+        setupEventListeners();
+        initializeCalendar();
+      } else {
+        document.getElementById('employeeInfo').innerHTML = `
+          <div class="error">No employee ID provided.</div>
+        `;
+      }
+    });
+
+    async function loadEmployeeInfo() {
+      try {
+        currentEmployee = await apiRequest(`/employees/${currentEmployeeId}`);
+        document.getElementById('employeeInfo').innerHTML = `
+          <div class="employee-details">
+            <h2>${currentEmployee.first_name} ${currentEmployee.last_name}</h2>
+            <p>${currentEmployee.position || 'No position assigned'} • ${currentEmployee.department_name || 'No department'}</p>
+          </div>
+        `;
+      } catch (error) {
+        document.getElementById('employeeInfo').innerHTML = `
+          <div class="error">Failed to load employee information.</div>
+        `;
+      }
+    }
+
+    async function loadEmployeeAvailability() {
+      try {
+        const availability = await apiRequest(`/api/employees/${currentEmployeeId}/availability`);
+        updateAvailabilityForm(availability);
+      } catch (error) {
+        console.error('Failed to load availability:', error);
+      }
+    }
+
+    function updateAvailabilityForm(availability) {
+      // Reset all forms
+      document.querySelectorAll('.day-enabled').forEach(checkbox => {
+        checkbox.checked = false;
+        toggleDayContent(checkbox);
+      });
+      
+      // Set current availability
+      availability.forEach(avail => {
+        const dayCard = document.querySelector(`[data-day="${avail.day_of_week}"]`);
+        if (dayCard) {
+          const checkbox = dayCard.querySelector('.day-enabled');
+          const startTime = dayCard.querySelector('.start-time');
+          const endTime = dayCard.querySelector('.end-time');
+          
+          if (avail.is_available) {
+            checkbox.checked = true;
+            startTime.value = avail.start_time;
+            endTime.value = avail.end_time;
+          }
+          
+          toggleDayContent(checkbox);
+        }
+      });
+    }
+
+    function setupEventListeners() {
+      // Day enable/disable toggles
+      document.querySelectorAll('.day-enabled').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+          toggleDayContent(this);
+        });
+      });
+
+      // Break time toggles
+      document.querySelectorAll('.has-break').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+          const breakDetails = this.closest('.break-time').querySelector('.break-details');
+          breakDetails.classList.toggle('hidden', !this.checked);
+        });
+      });
+    }
+
+    function toggleDayContent(checkbox) {
+      const dayCard = checkbox.closest('.day-card');
+      const dayContent = dayCard.querySelector('.day-content');
+      
+      if (checkbox.checked) {
+        dayContent.style.opacity = '1';
+        dayContent.style.pointerEvents = 'auto';
+        dayCard.classList.add('enabled');
+      } else {
+        dayContent.style.opacity = '0.5';
+        dayContent.style.pointerEvents = 'none';
+        dayCard.classList.remove('enabled');
+      }
+    }
+
+    function copyToAllDays() {
+      const mondayCard = document.querySelector('[data-day="1"]');
+      const mondayEnabled = mondayCard.querySelector('.day-enabled').checked;
+      const mondayStart = mondayCard.querySelector('.start-time').value;
+      const mondayEnd = mondayCard.querySelector('.end-time').value;
+      
+      if (!mondayEnabled) {
+        showNotification('Please set Monday availability first', 'error');
+        return;
+      }
+
+      document.querySelectorAll('.day-card').forEach(dayCard => {
+        const day = dayCard.dataset.day;
+        if (day !== '1') { // Skip Monday itself
+          const checkbox = dayCard.querySelector('.day-enabled');
+          const startTime = dayCard.querySelector('.start-time');
+          const endTime = dayCard.querySelector('.end-time');
+          
+          checkbox.checked = mondayEnabled;
+          startTime.value = mondayStart;
+          endTime.value = mondayEnd;
+          
+          toggleDayContent(checkbox);
+        }
+      });
+
+      showNotification('Monday schedule copied to all days');
+    }
+
+    function clearAllDays() {
+      if (!confirm('Are you sure you want to clear all availability settings?')) {
+        return;
+      }
+
+      document.querySelectorAll('.day-enabled').forEach(checkbox => {
+        checkbox.checked = false;
+        toggleDayContent(checkbox);
+      });
+
+      showNotification('All availability cleared');
+    }
+
+    async function saveWeeklyAvailability() {
+      const availabilityData = [];
+      
+      document.querySelectorAll('.day-card').forEach(dayCard => {
+        const day = parseInt(dayCard.dataset.day);
+        const enabled = dayCard.querySelector('.day-enabled').checked;
+        const startTime = dayCard.querySelector('.start-time').value;
+        const endTime = dayCard.querySelector('.end-time').value;
+        
+        availabilityData.push({
+          day_of_week: day,
+          start_time: startTime,
+          end_time: endTime,
+          is_available: enabled ? 1 : 0
+        });
+      });
+
+      try {
+        // Save each day's availability
+        for (const dayData of availabilityData) {
+          await apiRequest(`/api/employees/${currentEmployeeId}/availability`, {
+            method: 'POST',
+            body: JSON.stringify(dayData)
+          });
+        }
+        
+        showNotification('Weekly availability saved successfully!');
+      } catch (error) {
+        console.error('Failed to save availability:', error);
+        showNotification('Failed to save availability. Please try again.', 'error');
+      }
+    }
+
+    async function loadTimeOffRequests() {
+      try {
+        const requests = await apiRequest(`/api/employees/${currentEmployeeId}/time-off`);
+        displayTimeOffRequests(requests);
+      } catch (error) {
+        console.error('Failed to load time off requests:', error);
+        document.getElementById('timeOffRequests').innerHTML = `
+          <div class="no-data">
+            <p>No time off requests found.</p>
+            <p>Use the form above to request time off.</p>
+          </div>
+        `;
+      }
+    }
+
+    function displayTimeOffRequests(requests) {
+      if (!requests || requests.length === 0) {
+        document.getElementById('timeOffRequests').innerHTML = `
+          <div class="no-data">
+            <p>No time off requests found.</p>
+            <p>Use the form above to request time off.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const requestsHTML = requests.map(request => {
+        const statusClass = request.status === 'approved' ? 'approved' : 
+                           request.status === 'denied' ? 'denied' : 'pending';
+        const statusIcon = request.status === 'approved' ? '✅' : 
+                          request.status === 'denied' ? '❌' : '⏳';
+        
+        return `
+          <div class="time-off-item ${statusClass}">
+            <div class="time-off-header">
+              <div class="time-off-dates">
+                <strong>${formatDate(request.start_date)} - ${formatDate(request.end_date)}</strong>
+                <span class="time-off-type">${request.type.charAt(0).toUpperCase() + request.type.slice(1)}</span>
+              </div>
+              <div class="time-off-status">
+                ${statusIcon} ${request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+              </div>
+            </div>
+            ${request.reason ? `<div class="time-off-reason">${request.reason}</div>` : ''}
+            ${request.approved_by_name ? `<div class="time-off-approver">Approved by: ${request.approved_by_name}</div>` : ''}
+            <div class="time-off-actions">
+              <small>Requested: ${formatDateTime(request.created_at)}</small>
+              ${request.status === 'pending' ? `<button onclick="deleteTimeOffRequest(${request.id})" class="btn btn-danger btn-sm">🗑️ Cancel</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('timeOffRequests').innerHTML = requestsHTML;
+    }
+
+    async function addTimeOffRequest() {
+      const startDate = document.getElementById('timeOffStart').value;
+      const endDate = document.getElementById('timeOffEnd').value;
+      const type = document.getElementById('timeOffType').value;
+      const reason = document.getElementById('timeOffReason').value;
+
+      if (!startDate || !endDate) {
+        showNotification('Please select start and end dates', 'error');
+        return;
+      }
+
+      if (new Date(startDate) > new Date(endDate)) {
+        showNotification('End date must be after start date', 'error');
+        return;
+      }
+
+      try {
+        await apiRequest(`/api/employees/${currentEmployeeId}/time-off`, {
+          method: 'POST',
+          body: JSON.stringify({
+            start_date: startDate,
+            end_date: endDate,
+            type: type,
+            reason: reason
+          })
+        });
+
+        showNotification('Time off request submitted successfully!');
+        
+        // Clear form
+        document.getElementById('timeOffStart').value = '';
+        document.getElementById('timeOffEnd').value = '';
+        document.getElementById('timeOffType').value = 'vacation';
+        document.getElementById('timeOffReason').value = '';
+        
+        // Reload time off requests
+        loadTimeOffRequests();
+      } catch (error) {
+        console.error('Failed to submit time off request:', error);
+        showNotification('Failed to submit time off request. Please try again.', 'error');
+      }
+    }
+
+    async function deleteTimeOffRequest(requestId) {
+      if (!confirm('Are you sure you want to cancel this time off request?')) {
+        return;
+      }
+
+      try {
+        await apiRequest(`/api/time-off/${requestId}`, {
+          method: 'DELETE'
+        });
+
+        showNotification('Time off request cancelled successfully!');
+        loadTimeOffRequests();
+      } catch (error) {
+        console.error('Failed to cancel time off request:', error);
+        showNotification('Failed to cancel time off request. Please try again.', 'error');
+      }
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+    }
+
+    function formatDateTime(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // Calendar Functions
+    function initializeCalendar() {
+      // Set current week to start of this week (Sunday)
+      const today = new Date();
+      currentWeekStart = new Date(today);
+      currentWeekStart.setDate(today.getDate() - today.getDay());
+      
+      updateCalendarDisplay();
+    }
+
+    function previousWeek() {
+      currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+      updateCalendarDisplay();
+    }
+
+    function nextWeek() {
+      currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+      updateCalendarDisplay();
+    }
+
+    function updateCalendarDisplay() {
+      updateWeekDisplay();
+      generateCalendarGrid();
+    }
+
+    function updateWeekDisplay() {
+      const weekEnd = new Date(currentWeekStart);
+      weekEnd.setDate(currentWeekStart.getDate() + 6);
+      
+      const options = { month: 'short', day: 'numeric', year: 'numeric' };
+      const startStr = currentWeekStart.toLocaleDateString('en-US', options);
+      const endStr = weekEnd.toLocaleDateString('en-US', options);
+      
+      document.getElementById('currentWeekDisplay').textContent = `${startStr} - ${endStr}`;
+    }
+
+    function generateCalendarGrid() {
+      const hours = [];
+      for (let hour = 6; hour <= 22; hour++) {
+        hours.push(hour);
+      }
+
+      let calendarHTML = '';
+      
+      hours.forEach(hour => {
+        const timeStr = formatHour(hour);
+        calendarHTML += `<div class="calendar-row">`;
+        calendarHTML += `<div class="time-cell">${timeStr}</div>`;
+        
+        for (let day = 0; day < 7; day++) {
+          const currentDate = new Date(currentWeekStart);
+          currentDate.setDate(currentWeekStart.getDate() + day);
+          
+          const cellClass = getCellClass(day, hour, currentDate);
+          calendarHTML += `<div class="calendar-cell ${cellClass}" data-day="${day}" data-hour="${hour}"></div>`;
+        }
+        
+        calendarHTML += `</div>`;
+      });
+
+      document.getElementById('calendarBody').innerHTML = calendarHTML;
+    }
+
+    function getCellClass(day, hour, date) {
+      // Check if there's time off for this date
+      const dateStr = date.toISOString().split('T')[0];
+      const hasTimeOff = timeOffRequests.some(request => {
+        return request.status === 'approved' && 
+               dateStr >= request.start_date && 
+               dateStr <= request.end_date;
+      });
+
+      if (hasTimeOff) {
+        return 'time-off';
+      }
+
+      // Check regular availability
+      const dayAvailability = employeeAvailability.find(a => a.day_of_week === day && a.is_available);
+      
+      if (!dayAvailability) {
+        return 'unavailable';
+      }
+
+      // Check if hour is within available time
+      const startHour = parseInt(dayAvailability.start_time.split(':')[0]);
+      const endHour = parseInt(dayAvailability.end_time.split(':')[0]);
+      
+      if (hour >= startHour && hour < endHour) {
+        return 'available';
+      }
+
+      return 'unavailable';
+    }
+
+    function formatHour(hour) {
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const displayHour = hour % 12 || 12;
+      return `${displayHour}:00 ${ampm}`;
+    }
+
+    // Update the existing load functions to store data for calendar
+    async function loadEmployeeAvailability() {
+      try {
+        employeeAvailability = await apiRequest(`/api/employees/${currentEmployeeId}/availability`);
+        updateAvailabilityForm(employeeAvailability);
+        updateCalendarDisplay(); // Refresh calendar when availability loads
+      } catch (error) {
+        console.error('Failed to load availability:', error);
+        employeeAvailability = [];
+      }
+    }
+
+    async function loadTimeOffRequests() {
+      try {
+        timeOffRequests = await apiRequest(`/api/employees/${currentEmployeeId}/time-off`);
+        displayTimeOffRequests(timeOffRequests);
+        updateCalendarDisplay(); // Refresh calendar when time off loads
+      } catch (error) {
+        console.error('Failed to load time off requests:', error);
+        timeOffRequests = [];
+        document.getElementById('timeOffRequests').innerHTML = `
+          <div class="no-data">
+            <p>No time off requests found.</p>
+            <p>Use the form above to request time off.</p>
+          </div>
+        `;
+      }
+    }
+  </script>
+  </main>
+</body>
+</html>

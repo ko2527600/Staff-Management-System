@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Management System - Departments</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    .scheduling-metrics {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #007bff;
+    }
+    
+    .scheduling-metrics h4 {
+      margin: 0 0 0.5rem 0;
+      color: #007bff;
+      font-size: 1rem;
+    }
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+    
+    .metric-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.25rem 0;
+    }
+    
+    .metric-label {
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+    
+    .metric-value {
+      font-weight: bold;
+      color: #495057;
+    }
+    
+    .btn-success {
+      background: #28a745;
+      color: white;
+      border: 1px solid #28a745;
+    }
+    
+    .btn-success:hover {
+      background: #218838;
+      border-color: #1e7e34;
+    }
+  </style>
+</head>
+<body class="dashboard-layout">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fas fa-building"></i>
+        <span>Staff Management</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="employees.html" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Employees</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="departments.html" class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="scheduling.html" class="nav-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Scheduling</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="hr-dashboard.html" class="nav-link">
+            <i class="fas fa-user-tie"></i>
+            <span>HR Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="documents.html" class="nav-link">
+            <i class="fas fa-file-alt"></i>
+            <span>Documents</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="add-employee.html" class="nav-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Add Employee</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="reports.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <header class="main-header">
+      <div class="header-left">
+        <h1 class="page-title">Department Management</h1>
+        <p class="page-subtitle">Organize and manage your company departments</p>
+      </div>
+      <div class="header-right">
+        <div class="header-actions">
+          <button onclick="showAddDepartmentModal()" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Department
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-card">
+      
+      <!-- Department Stats -->
+      <div class="stats-grid" style="margin-bottom: 2rem;">
+        <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 10px; text-align: center;">
+          <h3 style="margin: 0; font-size: 2rem;" id="totalDepartments">-</h3>
+          <p style="margin: 0.5rem 0 0 0;">Total Departments</p>
+        </div>
+        
+        <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 1.5rem; border-radius: 10px; text-align: center;">
+          <h3 style="margin: 0; font-size: 2rem;" id="totalEmployees">-</h3>
+          <p style="margin: 0.5rem 0 0 0;">Total Employees</p>
+        </div>
+        
+        <div class="stat-card" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%); color: white; padding: 1.5rem; border-radius: 10px; text-align: center;">
+          <h3 style="margin: 0; font-size: 2rem;" id="totalBudget">-</h3>
+          <p style="margin: 0.5rem 0 0 0;">Total Budget</p>
+        </div>
+      </div>
+      
+      <!-- Departments List -->
+      <div class="departments-section">
+        <div id="departmentsList" class="departments-grid">
+          <!-- Departments will be loaded here -->
+          <div class="loading">Loading departments...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Department Modal -->
+  <div id="departmentModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add New Department</h3>
+        <button onclick="closeDepartmentModal()" class="modal-close">&times;</button>
+      </div>
+      
+      <form id="departmentForm">
+        <div class="form-section">
+          <div class="form-group">
+            <label for="deptName">Department Name *</label>
+            <input type="text" id="deptName" name="name" class="form-control" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="deptDescription">Description</label>
+            <textarea id="deptDescription" name="description" class="form-control" rows="3"></textarea>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="deptHead">Department Head</label>
+              <select id="deptHead" name="head_employee_id" class="form-control">
+                <option value="">Select Department Head</option>
+                <!-- Will be populated with employees -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="deptBudget">Annual Budget</label>
+              <input type="number" id="deptBudget" name="budget" class="form-control" step="0.01" placeholder="0.00">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="deptGoals">Department Goals</label>
+            <textarea id="deptGoals" name="goals" class="form-control" rows="4" placeholder="Enter department goals and objectives..."></textarea>
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" onclick="closeDepartmentModal()" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Department</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Transfer Employee Modal -->
+  <div id="transferModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Transfer Employee</h3>
+        <button onclick="closeTransferModal()" class="modal-close">&times;</button>
+      </div>
+      
+      <form id="transferForm">
+        <div class="form-section">
+          <div class="form-group">
+            <label for="transferEmployee">Employee</label>
+            <select id="transferEmployee" name="employee_id" class="form-control" required>
+              <option value="">Select Employee</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="transferToDept">Transfer To Department</label>
+            <select id="transferToDept" name="to_department_id" class="form-control" required>
+              <option value="">Select Department</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="transferNotes">Transfer Notes</label>
+            <textarea id="transferNotes" name="notes" class="form-control" rows="3" placeholder="Reason for transfer..."></textarea>
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" onclick="closeTransferModal()" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Transfer Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/departments.js"></script>
+</body>
+</html>

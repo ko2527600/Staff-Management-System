@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Management System - Employees</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-layout">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fas fa-building"></i>
+        <span>Staff Management</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="employees.html" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Employees</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="departments.html" class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="scheduling.html" class="nav-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Scheduling</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="hr-dashboard.html" class="nav-link">
+            <i class="fas fa-user-tie"></i>
+            <span>HR Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="documents.html" class="nav-link">
+            <i class="fas fa-file-alt"></i>
+            <span>Documents</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="add-employee.html" class="nav-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Add Employee</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="reports.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <header class="main-header">
+      <div class="header-left">
+        <h1 class="page-title">Employee Directory</h1>
+        <p class="page-subtitle">Manage your team members and their information</p>
+      </div>
+      <div class="header-right">
+        <div class="header-actions">
+          <a href="add-employee.html" class="btn btn-primary">
+            <i class="fas fa-user-plus"></i> Add Employee
+          </a>
+        </div>
+      </div>
+    </header>
+
+
+
+    <div class="content-card">
+      <!-- Advanced Search and Filter Section -->
+      <div class="search-filter-section">
+        <div class="search-row">
+          <div class="search-group">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by name, email, or position...">
+          </div>
+          <div class="filter-group">
+            <select id="departmentFilter" class="filter-select">
+              <option value="">All Departments</option>
+            </select>
+            <select id="statusFilter" class="filter-select">
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <button onclick="clearFilters()" class="btn btn-outline">
+              <i class="fas fa-times"></i> Clear
+            </button>
+            <button onclick="loadEmployees()" class="btn btn-secondary">
+              <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Employee List -->
+      <div class="employee-container">
+        <div class="employee-list-view">
+          <div class="list-header">
+            <div class="sort-controls">
+              <span>Sort by:</span>
+              <select id="sortBy" class="sort-select">
+                <option value="name">Name</option>
+                <option value="department">Department</option>
+                <option value="position">Position</option>
+                <option value="hire_date">Hire Date</option>
+              </select>
+              <button onclick="toggleSortOrder()" class="sort-order-btn" id="sortOrderBtn">
+                <i class="fas fa-sort-alpha-down"></i>
+              </button>
+            </div>
+          </div>
+          <ul id="employeeList" class="employee-list">
+            <li class="loading-state">
+              <div class="loading-spinner"></div>
+              <span>Loading employees...</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <h3>No Employees Found</h3>
+        <p>Get started by adding your first employee to the system.</p>
+        <a href="add-employee.html" class="btn btn-primary">
+          <i class="fas fa-user-plus"></i> Add First Employee
+        </a>
+      </div>
+
+      <!-- Pagination -->
+      <div id="pagination" class="pagination-container hidden">
+        <div class="pagination-info">
+          <span id="paginationInfo">Showing 1-10 of 50 employees</span>
+        </div>
+        <div class="pagination-controls">
+          <button onclick="previousPage()" class="btn btn-outline" id="prevBtn">
+            <i class="fas fa-chevron-left"></i> Previous
+          </button>
+          <div class="page-numbers" id="pageNumbers">
+            <!-- Page numbers will be generated here -->
+          </div>
+          <button onclick="nextPage()" class="btn btn-outline" id="nextBtn">
+            Next <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Page-specific functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load employees when page loads
+      loadEmployees();
+      
+      // Search functionality
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          const searchTerm = this.value.toLowerCase();
+          const filteredEmployees = currentEmployees.filter(employee => {
+            const fullName = employee.first_name ? 
+              `${employee.first_name} ${employee.last_name}`.toLowerCase() : 
+              (employee.name || '').toLowerCase();
+            return fullName.includes(searchTerm) || 
+                   (employee.email || '').toLowerCase().includes(searchTerm) ||
+                   (employee.position || '').toLowerCase().includes(searchTerm);
+          });
+          displayFilteredEmployees(filteredEmployees);
+        });
+      }
+    });
+
+    // Load employees function
+    async function loadEmployees() {
+      try {
+        const response = await fetch('http://localhost:5000/employees');
+        const employees = await response.json();
+        currentEmployees = employees;
+        displayFilteredEmployees(employees);
+        
+        // Show/hide empty state
+        const emptyState = document.getElementById('emptyState');
+        const employeeList = document.getElementById('employeeList');
+        if (employees.length === 0) {
+          employeeList.style.display = 'none';
+          emptyState.classList.remove('hidden');
+        } else {
+          employeeList.style.display = 'block';
+          emptyState.classList.add('hidden');
+        }
+      } catch (error) {
+        console.error('Error loading employees:', error);
+        document.getElementById('employeeList').innerHTML = '<p class="text-center">Error loading employees. Please try again.</p>';
+      }
+    }
+    
+    function displayFilteredEmployees(employees) {
+      const employeeList = document.getElementById('employeeList');
+      if (!employeeList) return;
+      
+      if (employees.length === 0) {
+        employeeList.innerHTML = '<p class="text-center">No employees match your search.</p>';
+        return;
+      }
+      
+      employeeList.innerHTML = employees.map((employee, index) => `
+        <li class="employee-item">
+          <div class="employee-avatar">
+            ${employee.profile_photo ? 
+              `<img src="${employee.profile_photo}" alt="${employee.first_name || employee.name}">` :
+              `<div class="default-avatar">${getInitials(employee)}</div>`
+            }
+          </div>
+          <div class="employee-info">
+            <h4>${employee.first_name ? `${employee.first_name} ${employee.last_name}` : employee.name}</h4>
+            <p><strong>Position:</strong> ${employee.position || 'Not assigned'}</p>
+            <p><strong>Department:</strong> ${employee.department_name || 'Not assigned'}</p>
+            <p><strong>Email:</strong> ${employee.email || 'Not provided'}</p>
+            <p><strong>Employee ID:</strong> ${employee.employee_id || employee.id}</p>
+          </div>
+          <div class="employee-actions">
+            <button onclick="viewProfile(${employee.id})" class="btn btn-primary">👁️ View</button>
+            <button onclick="editEmployee(${employee.id})" class="btn btn-secondary">✏️ Edit</button>
+            <button onclick="manageAvailability(${employee.id})" class="btn btn-info">📅 Availability</button>
+            <button onclick="deleteEmployee(${employee.id})" class="btn btn-danger">🗑️ Delete</button>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function getInitials(employee) {
+      if (employee.first_name && employee.last_name) {
+        return employee.first_name.charAt(0) + employee.last_name.charAt(0);
+      } else if (employee.name) {
+        const names = employee.name.split(' ');
+        return names.length > 1 ? names[0].charAt(0) + names[names.length - 1].charAt(0) : names[0].charAt(0);
+      }
+      return '??';
+    }
+
+    function viewProfile(id) {
+      window.location.href = `employee-profile.html?id=${id}`;
+    }
+
+    function manageAvailability(id) {
+      window.location.href = `employee-availability.html?id=${id}`;
+    }
+  </script>
+</body>
+</html>

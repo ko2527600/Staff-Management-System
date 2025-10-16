@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Management System - Add Employee</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-layout">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fas fa-building"></i>
+        <span>Staff Management</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="employees.html" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Employees</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="departments.html" class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="scheduling.html" class="nav-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Scheduling</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="hr-dashboard.html" class="nav-link">
+            <i class="fas fa-user-tie"></i>
+            <span>HR Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="documents.html" class="nav-link">
+            <i class="fas fa-file-alt"></i>
+            <span>Documents</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="add-employee.html" class="nav-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Add Employee</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="reports.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <header class="main-header">
+      <div class="header-left">
+        <h1 class="page-title">Add New Employee</h1>
+        <p class="page-subtitle">Add a new team member to your organization</p>
+      </div>
+    </header>
+
+    <div class="content-card">
+      
+      <form id="employeeForm" class="employee-form">
+        <!-- Profile Photo -->
+        <div class="form-section">
+          <h3>Profile Photo (Optional)</h3>
+          <div class="photo-upload-section">
+            <div class="current-photo" id="currentPhoto">
+              <div class="profile-photo">
+                <div class="default-avatar">👤</div>
+              </div>
+            </div>
+            <div class="photo-upload-controls">
+              <input type="file" id="photoInput" accept="image/*" style="display: none;">
+              <button type="button" onclick="selectPhoto()" class="btn btn-secondary">📷 Select Photo</button>
+              <button type="button" onclick="clearPhoto()" class="btn btn-danger" id="clearPhotoBtn" style="display: none;">🗑️ Clear Photo</button>
+            </div>
+            <small class="form-text">You can add a photo now or later from the employee profile</small>
+          </div>
+        </div>
+
+        <!-- Basic Information -->
+        <div class="form-section">
+          <h3>Basic Information</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">First Name *</label>
+              <input type="text" id="firstName" name="firstName" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="lastName">Last Name *</label>
+              <input type="text" id="lastName" name="lastName" class="form-control" required>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="birthDate">Birth Date</label>
+              <input type="date" id="birthDate" name="birthDate" class="form-control">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="bio">Bio</label>
+            <textarea id="bio" name="bio" class="form-control" rows="3" placeholder="Brief description about the employee..."></textarea>
+          </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="form-section">
+          <h3>Contact Information</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="mobilePhone">Mobile Phone</label>
+              <input type="tel" id="mobilePhone" name="mobilePhone" class="form-control">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="address">Address</label>
+            <input type="text" id="address" name="address" class="form-control" placeholder="Street address">
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="city">City</label>
+              <input type="text" id="city" name="city" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="state">State</label>
+              <input type="text" id="state" name="state" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="zipCode">ZIP Code</label>
+              <input type="text" id="zipCode" name="zipCode" class="form-control">
+            </div>
+          </div>
+        </div>
+        
+        <!-- Employment Information -->
+        <div class="form-section">
+          <h3>Employment Information</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="employeeId">Employee ID</label>
+              <input type="text" id="employeeId" name="employeeId" class="form-control" placeholder="Auto-generated if left empty">
+            </div>
+            <div class="form-group">
+              <label for="position">Position/Job Title</label>
+              <input type="text" id="position" name="position" class="form-control" placeholder="e.g., Sales Representative">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="department">Department</label>
+              <select id="department" name="department" class="form-control">
+                <option value="">Select Department</option>
+                <option value="1">Sales</option>
+                <option value="2">Management</option>
+                <option value="3">Operations</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="hireDate">Hire Date</label>
+              <input type="date" id="hireDate" name="hireDate" class="form-control">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="salary">Salary (Optional)</label>
+            <input type="number" id="salary" name="salary" class="form-control" step="0.01" placeholder="Annual salary">
+          </div>
+        </div>
+
+        <!-- Emergency Contact -->
+        <div class="form-section">
+          <h3>Emergency Contact</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="emergencyContactName">Contact Name</label>
+              <input type="text" id="emergencyContactName" name="emergencyContactName" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="emergencyContactPhone">Contact Phone</label>
+              <input type="tel" id="emergencyContactPhone" name="emergencyContactPhone" class="form-control">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="emergencyContactRelationship">Relationship</label>
+            <select id="emergencyContactRelationship" name="emergencyContactRelationship" class="form-control">
+              <option value="">Select Relationship</option>
+              <option value="spouse">Spouse</option>
+              <option value="parent">Parent</option>
+              <option value="child">Child</option>
+              <option value="sibling">Sibling</option>
+              <option value="friend">Friend</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Skills & Certifications -->
+        <div class="form-section">
+          <h3>Skills & Certifications</h3>
+          
+          <div class="form-group">
+            <label for="skills">Skills</label>
+            <input type="text" id="skills" name="skills" class="form-control" placeholder="e.g., Customer Service, Sales, Microsoft Office (comma-separated)">
+            <small class="form-text">Separate multiple skills with commas</small>
+          </div>
+          
+          <div class="form-group">
+            <label for="certifications">Certifications</label>
+            <input type="text" id="certifications" name="certifications" class="form-control" placeholder="e.g., CPR Certified, Sales Certification (comma-separated)">
+            <small class="form-text">Separate multiple certifications with commas</small>
+          </div>
+        </div>
+        
+        <!-- Additional Information -->
+        <div class="form-section">
+          <h3>Additional Information</h3>
+          
+          <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Any additional notes about the employee..."></textarea>
+          </div>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="form-actions" style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+          <a href="employees.html" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">💾 Add Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Photo handling variables
+    let selectedPhotoFile = null;
+
+    function selectPhoto() {
+      document.getElementById('photoInput').click();
+    }
+
+    function clearPhoto() {
+      selectedPhotoFile = null;
+      document.getElementById('photoInput').value = '';
+      document.getElementById('currentPhoto').innerHTML = `
+        <div class="profile-photo">
+          <div class="default-avatar">👤</div>
+        </div>
+      `;
+      document.getElementById('clearPhotoBtn').style.display = 'none';
+    }
+
+    function displaySelectedPhoto(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('currentPhoto').innerHTML = `
+          <div class="profile-photo">
+            <img src="${e.target.result}" alt="Selected photo">
+          </div>
+        `;
+        document.getElementById('clearPhotoBtn').style.display = 'inline-block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadPhotoForEmployee(employeeId, file) {
+      const formData = new FormData();
+      formData.append('photo', file);
+      
+      const response = await fetch(`/employees/${employeeId}/photo`, {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to upload photo');
+      }
+      
+      return response.json();
+    }
+
+    // Enhanced form handling for add employee page
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('employeeForm');
+      const photoInput = document.getElementById('photoInput');
+      
+      // Handle photo selection
+      photoInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        // Validate file size (5MB limit)
+        if (file.size > 5 * 1024 * 1024) {
+          showNotification('File size must be less than 5MB', 'error');
+          photoInput.value = '';
+          return;
+        }
+        
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+          showNotification('Please select an image file', 'error');
+          photoInput.value = '';
+          return;
+        }
+        
+        selectedPhotoFile = file;
+        displaySelectedPhoto(file);
+      });
+      
+      // Override the default form handler for this page
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const formData = new FormData(form);
+        
+        const firstName = formData.get('firstName').trim();
+        const lastName = formData.get('lastName').trim();
+        
+        if (!firstName || !lastName) {
+          showNotification('Please enter both first and last name.', 'error');
+          return;
+        }
+        
+        // Collect all form data
+        const employeeData = {
+          first_name: firstName,
+          last_name: lastName,
+          email: formData.get('email'),
+          phone: formData.get('phone'),
+          mobile_phone: formData.get('mobilePhone'),
+          address: formData.get('address'),
+          city: formData.get('city'),
+          state: formData.get('state'),
+          zip_code: formData.get('zipCode'),
+          position: formData.get('position'),
+          department_id: formData.get('department') || null,
+          hire_date: formData.get('hireDate'),
+          birth_date: formData.get('birthDate'),
+          salary: formData.get('salary') ? parseFloat(formData.get('salary')) : null,
+          bio: formData.get('bio'),
+          employee_id: formData.get('employeeId'),
+          emergency_contact_name: formData.get('emergencyContactName'),
+          emergency_contact_phone: formData.get('emergencyContactPhone'),
+          emergency_contact_relationship: formData.get('emergencyContactRelationship'),
+          skills: formData.get('skills'),
+          certifications: formData.get('certifications'),
+          notes: formData.get('notes')
+        };
+        
+        try {
+          const response = await apiRequest('/employees', {
+            method: 'POST',
+            body: JSON.stringify(employeeData)
+          });
+          
+          // If there's a selected photo, upload it
+          if (selectedPhotoFile && response.id) {
+            try {
+              await uploadPhotoForEmployee(response.id, selectedPhotoFile);
+              showNotification('Employee added with photo successfully! Redirecting...', 'success');
+            } catch (photoError) {
+              console.error('Photo upload failed:', photoError);
+              showNotification('Employee added successfully, but photo upload failed. You can add it later from the profile.', 'warning');
+            }
+          } else {
+            showNotification('Employee added successfully! Redirecting...', 'success');
+          }
+          
+          setTimeout(() => {
+            window.location.href = 'employees.html';
+          }, 2000);
+          
+        } catch (error) {
+          console.error('Failed to add employee:', error);
+        }
+      });
+      
+      // Auto-generate employee ID if not provided
+      const employeeIdField = document.getElementById('employeeId');
+      if (employeeIdField && !employeeIdField.value) {
+        employeeIdField.placeholder = `EMP${Date.now().toString().slice(-6)}`;
+      }
+    });
+  </script>
+  </main>
+</body>
+</html>

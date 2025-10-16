@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Staff Management</title>
+</head>
+<body>
+    <h1>Testing Staff Management System</h1>
+    <button onclick="testAPI()">Test API Connection</button>
+    <div id="result"></div>
+    
+    <script>
+        async function testAPI() {
+            try {
+                const response = await fetch('http://localhost:3000/employees');
+                const employees = await response.json();
+                document.getElementById('result').innerHTML = `
+                    <h2>API Test Results:</h2>
+                    <p>Found ${employees.length} employees:</p>
+                    <pre>${JSON.stringify(employees, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h2>Error:</h2>
+                    <p style="color: red;">${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Tracking - Staff Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>Staff Management</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="employees.html" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>Employees</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="scheduling.html" class="nav-link">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Scheduling</span>
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a href="time-tracking.html" class="nav-link">
+                        <i class="fas fa-clock"></i>
+                        <span>Time Tracking</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="payroll.html" class="nav-link">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Payroll</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="reports.html" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="main-header">
+            <div class="header-left">
+                <h1 class="page-title">Time Tracking & Attendance</h1>
+                <p class="page-subtitle">Monitor employee hours and attendance</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" onclick="exportTimeData()">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+            </div>
+        </header>
+
+        <!-- Time Tracking Dashboard -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="currentlyWorking">0</div>
+                        <div class="stat-label">Currently Working</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="totalHoursToday">0</div>
+                        <div class="stat-label">Hours Today</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="totalHoursWeek">0</div>
+                        <div class="stat-label">Hours This Week</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="lateArrivals">0</div>
+                        <div class="stat-label">Late Arrivals Today</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Clock In/Out -->
+        <section class="content-card">
+            <div class="card-header">
+                <h3 class="card-title">Live Time Tracking</h3>
+                <div class="current-time" id="currentTime"></div>
+            </div>
+            <div class="card-body">
+                <div class="time-tracking-grid">
+                    <div class="clock-in-section">
+                        <h4>Quick Clock In/Out</h4>
+                        <div class="employee-search">
+                            <input type="text" id="employeeSearch" placeholder="Search employee..." class="form-input">
+                            <div id="employeeResults" class="search-results"></div>
+                        </div>
+                        <div class="clock-actions">
+                            <button class="btn btn-success" onclick="clockIn()">
+                                <i class="fas fa-play"></i> Clock In
+                            </button>
+                            <button class="btn btn-danger" onclick="clockOut()">
+                                <i class="fas fa-stop"></i> Clock Out
+                            </button>
+                        </div>
+                    </div>
+                    <div class="currently-working">
+                        <h4>Currently Working</h4>
+                        <div id="activeEmployees" class="active-employees-list">
+                            <!-- Active employees will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Time Records -->
+        <section class="content-card">
+            <div class="card-header">
+                <h3 class="card-title">Time Records</h3>
+                <div class="card-actions">
+                    <select id="dateFilter" class="form-select">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="refreshTimeRecords()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Break Time</th>
+                                <th>Total Hours</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timeRecordsTable">
+                            <tr>
+                                <td colspan="8" class="text-center">Loading time records...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/time-tracking.js"></script>
+</body>
+</html>
